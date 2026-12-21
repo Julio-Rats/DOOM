@@ -109,6 +109,11 @@ typedef enum
 #define SCREENHEIGHT 200
 //(int)(SCREEN_MUL*BASE_WIDTH*INV_ASPECT_RATIO) //200
 
+// Julio-Rats: no alto detalhe a visao 3D e desenhada em 640x400. O resto (menu,
+//  barra de status, mapa e textos) continua em SCREENWIDTH x SCREENHEIGHT.
+#define MAXVIEWWIDTH (SCREENWIDTH * 2)
+#define MAXVIEWHEIGHT (SCREENHEIGHT * 2)
+
 // The maximum number of players, multiplayer/networking.
 #define MAXPLAYERS 4
 

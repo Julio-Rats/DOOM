@@ -52,6 +52,10 @@ void R_DrawFuzzColumnLow(void);
 void R_DrawTranslatedColumn(void);
 void R_DrawTranslatedColumnLow(void);
 
+// Julio-Rats: visao 3D em 640x400
+void R_StoreHiresView(void);
+void R_DrawHiresView(byte *dest, int pitch);
+
 void R_VideoErase(unsigned ofs,
                   int count);
 

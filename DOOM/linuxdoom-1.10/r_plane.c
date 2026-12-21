@@ -46,14 +46,14 @@ planefunction_t ceilingfunc;
 //
 
 // Here comes the obnoxious "visplane".
-#define MAXVISPLANES 128
+#define MAXVISPLANES 256 // Julio-Rats: era 128, 640x400 mostra mais planos
 visplane_t visplanes[MAXVISPLANES];
 visplane_t *lastvisplane;
 visplane_t *floorplane;
 visplane_t *ceilingplane;
 
 // ?
-#define MAXOPENINGS SCREENWIDTH * 64
+#define MAXOPENINGS (MAXVIEWWIDTH * 64)
 short openings[MAXOPENINGS];
 short *lastopening;
 
@@ -62,15 +62,15 @@ short *lastopening;
 //  floorclip starts out SCREENHEIGHT
 //  ceilingclip starts out -1
 //
-short floorclip[SCREENWIDTH];
-short ceilingclip[SCREENWIDTH];
+short floorclip[MAXVIEWWIDTH];
+short ceilingclip[MAXVIEWWIDTH];
 
 //
 // spanstart holds the start of a plane span
 // initialized to 0 at start
 //
-int spanstart[SCREENHEIGHT];
-int spanstop[SCREENHEIGHT];
+int spanstart[MAXVIEWHEIGHT];
+int spanstop[MAXVIEWHEIGHT];
 
 //
 // texture mapping
@@ -78,15 +78,15 @@ int spanstop[SCREENHEIGHT];
 lighttable_t **planezlight;
 fixed_t planeheight;
 
-fixed_t yslope[SCREENHEIGHT];
-fixed_t distscale[SCREENWIDTH];
+fixed_t yslope[MAXVIEWHEIGHT];
+fixed_t distscale[MAXVIEWWIDTH];
 fixed_t basexscale;
 fixed_t baseyscale;
 
-fixed_t cachedheight[SCREENHEIGHT];
-fixed_t cacheddistance[SCREENHEIGHT];
-fixed_t cachedxstep[SCREENHEIGHT];
-fixed_t cachedystep[SCREENHEIGHT];
+fixed_t cachedheight[MAXVIEWHEIGHT];
+fixed_t cacheddistance[MAXVIEWHEIGHT];
+fixed_t cachedxstep[MAXVIEWHEIGHT];
+fixed_t cachedystep[MAXVIEWHEIGHT];
 
 //
 // R_InitPlanes
@@ -230,7 +230,7 @@ R_FindPlane(fixed_t height,
     check->height = height;
     check->picnum = picnum;
     check->lightlevel = lightlevel;
-    check->minx = SCREENWIDTH;
+    check->minx = MAXVIEWWIDTH;
     check->maxx = -1;
 
     memset(check->top, 0xff, sizeof(check->top));
@@ -275,7 +275,7 @@ R_CheckPlane(visplane_t *pl,
     }
 
     for (x = intrl; x <= intrh; x++)
-        if (pl->top[x] != 0xff)
+        if (pl->top[x] != 0xffff) // Julio-Rats: era 0xff
             break;
 
     if (x > intrh)
@@ -407,8 +407,8 @@ void R_DrawPlanes(void)
 
         planezlight = zlight[light];
 
-        pl->top[pl->maxx + 1] = 0xff;
-        pl->top[pl->minx - 1] = 0xff;
+        pl->top[pl->maxx + 1] = 0xffff;
+        pl->top[pl->minx - 1] = 0xffff;
 
         stop = pl->maxx + 1;
 

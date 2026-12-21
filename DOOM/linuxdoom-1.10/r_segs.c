@@ -156,7 +156,7 @@ void R_RenderMaskedSegRange(drawseg_t *ds,
         {
             if (!fixedcolormap)
             {
-                index = spryscale >> LIGHTSCALESHIFT;
+                index = spryscale >> (LIGHTSCALESHIFT + hiresshift);
 
                 if (index >= MAXLIGHTSCALE)
                     index = MAXLIGHTSCALE - 1;
@@ -251,7 +251,7 @@ void R_RenderSegLoop(void)
             texturecolumn = rw_offset - FixedMul(finetangent[angle], rw_distance);
             texturecolumn >>= FRACBITS;
             // calculate lighting
-            index = rw_scale >> LIGHTSCALESHIFT;
+            index = rw_scale >> (LIGHTSCALESHIFT + hiresshift);
 
             if (index >= MAXLIGHTSCALE)
                 index = MAXLIGHTSCALE - 1;

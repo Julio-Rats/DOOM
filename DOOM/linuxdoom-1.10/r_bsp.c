@@ -72,7 +72,7 @@ typedef struct
 
 } cliprange_t;
 
-#define MAXSEGS 32
+#define MAXSEGS (MAXVIEWWIDTH / 2 + 2) // Julio-Rats: era 32, sem checagem de limite
 
 // newend is one past the last valid seg
 cliprange_t *newend;

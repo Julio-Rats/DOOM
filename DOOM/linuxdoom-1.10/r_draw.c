@@ -60,10 +60,17 @@ byte *viewimage;
 int viewwidth;
 int scaledviewwidth;
 int viewheight;
+int scaledviewheight; // Julio-Rats: ver r_state.h
+int hiresshift;
 int viewwindowx;
 int viewwindowy;
 byte *ylookup[MAXHEIGHT];
 int columnofs[MAXWIDTH];
+
+// Julio-Rats: ver R_StoreHiresView
+static byte hiresview[MAXVIEWWIDTH * MAXVIEWHEIGHT];
+static byte lowresview[SCREENWIDTH * SCREENHEIGHT];
+static boolean hiresready;
 
 // Color tables for different players,
 //  translate a limited part to another
@@ -109,7 +116,7 @@ void R_DrawColumn(void)
         return;
 
 #ifdef RANGECHECK
-    if ((unsigned)dc_x >= SCREENWIDTH || dc_yl < 0 || dc_yh >= SCREENHEIGHT)
+    if ((unsigned)dc_x >= MAXVIEWWIDTH || dc_yl < 0 || dc_yh >= MAXVIEWHEIGHT)
         I_Error("R_DrawColumn: %i to %i at %i", dc_yl, dc_yh, dc_x);
 #endif
 
@@ -132,7 +139,7 @@ void R_DrawColumn(void)
         //  using a lighting/special effects LUT.
         *dest = dc_colormap[dc_source[(frac >> FRACBITS) & 127]];
 
-        dest += SCREENWIDTH;
+        dest += MAXVIEWWIDTH;
         frac += fracstep;
 
     } while (count--);
@@ -287,7 +294,7 @@ void R_DrawFuzzColumn(void)
         return;
 
 #ifdef RANGECHECK
-    if ((unsigned)dc_x >= SCREENWIDTH || dc_yl < 0 || dc_yh >= SCREENHEIGHT)
+    if ((unsigned)dc_x >= MAXVIEWWIDTH || dc_yl < 0 || dc_yh >= MAXVIEWHEIGHT)
     {
         I_Error("R_DrawFuzzColumn: %i to %i at %i",
                 dc_yl, dc_yh, dc_x);
@@ -334,13 +341,13 @@ void R_DrawFuzzColumn(void)
         //  a pixel that is either one column
         //  left or right of the current one.
         // Add index from colormap to index.
-        *dest = colormaps[6 * 256 + dest[fuzzoffset[fuzzpos]]];
+        *dest = colormaps[6 * 256 + dest[fuzzoffset[fuzzpos] * 2]];
 
         // Clamp table lookup index.
         if (++fuzzpos == FUZZTABLE)
             fuzzpos = 0;
 
-        dest += SCREENWIDTH;
+        dest += MAXVIEWWIDTH;
 
         frac += fracstep;
     } while (count--);
@@ -416,7 +423,7 @@ void R_DrawTranslatedColumn(void)
         return;
 
 #ifdef RANGECHECK
-    if ((unsigned)dc_x >= SCREENWIDTH || dc_yl < 0 || dc_yh >= SCREENHEIGHT)
+    if ((unsigned)dc_x >= MAXVIEWWIDTH || dc_yl < 0 || dc_yh >= MAXVIEWHEIGHT)
     {
         I_Error("R_DrawColumn: %i to %i at %i",
                 dc_yl, dc_yh, dc_x);
@@ -458,7 +465,7 @@ void R_DrawTranslatedColumn(void)
         // Thus the "green" ramp of the player 0 sprite
         //  is mapped to gray, red, black/indigo.
         *dest = dc_colormap[dc_translation[dc_source[frac >> FRACBITS]]];
-        dest += SCREENWIDTH;
+        dest += MAXVIEWWIDTH;
 
         frac += fracstep;
     } while (count--);
@@ -576,7 +583,7 @@ void R_DrawSpan(void)
     int spot;
 
 #ifdef RANGECHECK
-    if (ds_x2 < ds_x1 || ds_x1 < 0 || ds_x2 >= SCREENWIDTH || (unsigned)ds_y > SCREENHEIGHT)
+    if (ds_x2 < ds_x1 || ds_x1 < 0 || ds_x2 >= MAXVIEWWIDTH || (unsigned)ds_y > MAXVIEWHEIGHT)
     {
         I_Error("R_DrawSpan: %i to %i at %i",
                 ds_x1, ds_x2, ds_y);
@@ -753,6 +760,69 @@ void R_InitBuffer(int width,
     // Preclaculate all row offsets.
     for (i = 0; i < height; i++)
         ylookup[i] = screens[0] + (i + viewwindowy) * SCREENWIDTH;
+
+    // Julio-Rats: no alto detalhe, desenha no hiresview, com o dobro do tamanho
+    if (hiresshift)
+    {
+        for (i = 0; i < width * 2; i++)
+            columnofs[i] = viewwindowx * 2 + i;
+        for (i = 0; i < height * 2; i++)
+            ylookup[i] = hiresview + (i + viewwindowy * 2) * MAXVIEWWIDTH;
+    }
+}
+
+//
+// Julio-Rats: visao 3D em 640x400
+// O jogo desenha menu, textos e barra em 320x200 por cima da visao. Por isso a
+//  visao vai reduzida para o screens[0], com uma copia. Na hora de mostrar, onde
+//  a tela ainda e igual a copia, nada foi desenhado por cima: entra a imagem
+//  de 640x400.
+//
+void R_StoreHiresView(void)
+{
+    int x;
+    int y;
+    int ofs;
+    byte *src;
+
+    for (y = viewwindowy; y < viewwindowy + scaledviewheight; y++)
+    {
+        ofs = y * SCREENWIDTH + viewwindowx;
+        src = hiresview + (y * MAXVIEWWIDTH + viewwindowx) * 2;
+        for (x = 0; x < scaledviewwidth; x++)
+            screens[0][ofs + x] = lowresview[ofs + x] = src[x * 2];
+    }
+    hiresready = true;
+}
+
+// dest e a tela de 640x400, ja com o screens[0] ampliado
+void R_DrawHiresView(byte *dest, int pitch)
+{
+    int x;
+    int y;
+    int ofs;
+    byte *src;
+    byte *out;
+
+    if (!hiresready)
+        return;
+    hiresready = false; // so vale para o quadro atual
+
+    for (y = viewwindowy; y < viewwindowy + scaledviewheight; y++)
+    {
+        for (x = viewwindowx; x < viewwindowx + scaledviewwidth; x++)
+        {
+            ofs = y * SCREENWIDTH + x;
+            if (screens[0][ofs] != lowresview[ofs])
+                continue;
+            src = hiresview + (y * MAXVIEWWIDTH + x) * 2;
+            out = dest + (y * pitch + x) * 2;
+            out[0] = src[0];
+            out[1] = src[1];
+            out[pitch] = src[MAXVIEWWIDTH];
+            out[pitch + 1] = src[MAXVIEWWIDTH + 1];
+        }
+    }
 }
 
 //
@@ -810,14 +880,14 @@ void R_FillBackScreen(void)
     patch = W_CacheLumpName("brdr_b", PU_CACHE);
 
     for (x = 0; x < scaledviewwidth; x += 8)
-        V_DrawPatch(viewwindowx + x, viewwindowy + viewheight, 1, patch);
+        V_DrawPatch(viewwindowx + x, viewwindowy + scaledviewheight, 1, patch);
     patch = W_CacheLumpName("brdr_l", PU_CACHE);
 
-    for (y = 0; y < viewheight; y += 8)
+    for (y = 0; y < scaledviewheight; y += 8)
         V_DrawPatch(viewwindowx - 8, viewwindowy + y, 1, patch);
     patch = W_CacheLumpName("brdr_r", PU_CACHE);
 
-    for (y = 0; y < viewheight; y += 8)
+    for (y = 0; y < scaledviewheight; y += 8)
         V_DrawPatch(viewwindowx + scaledviewwidth, viewwindowy + y, 1, patch);
 
     // Draw beveled edge.
@@ -832,12 +902,12 @@ void R_FillBackScreen(void)
                 W_CacheLumpName("brdr_tr", PU_CACHE));
 
     V_DrawPatch(viewwindowx - 8,
-                viewwindowy + viewheight,
+                viewwindowy + scaledviewheight,
                 1,
                 W_CacheLumpName("brdr_bl", PU_CACHE));
 
     V_DrawPatch(viewwindowx + scaledviewwidth,
-                viewwindowy + viewheight,
+                viewwindowy + scaledviewheight,
                 1,
                 W_CacheLumpName("brdr_br", PU_CACHE));
 }
@@ -876,21 +946,21 @@ void R_DrawViewBorder(void)
     if (scaledviewwidth == SCREENWIDTH)
         return;
 
-    top = ((SCREENHEIGHT - SBARHEIGHT) - viewheight) / 2;
+    top = ((SCREENHEIGHT - SBARHEIGHT) - scaledviewheight) / 2;
     side = (SCREENWIDTH - scaledviewwidth) / 2;
 
     // copy top and one line of left side
     R_VideoErase(0, top * SCREENWIDTH + side);
 
     // copy one line of right side and bottom
-    ofs = (viewheight + top) * SCREENWIDTH - side;
+    ofs = (scaledviewheight + top) * SCREENWIDTH - side;
     R_VideoErase(ofs, top * SCREENWIDTH + side);
 
     // copy sides using wraparound
     ofs = top * SCREENWIDTH + SCREENWIDTH - side;
     side <<= 1;
 
-    for (i = 1; i < viewheight; i++)
+    for (i = 1; i < scaledviewheight; i++)
     {
         R_VideoErase(ofs, side);
         ofs += SCREENWIDTH;

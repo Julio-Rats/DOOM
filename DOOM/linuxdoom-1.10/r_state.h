@@ -49,6 +49,9 @@ extern lighttable_t *colormaps;
 extern int viewwidth;
 extern int scaledviewwidth;
 extern int viewheight;
+// Julio-Rats: altura em SCREENHEIGHT, como a scaledviewwidth
+extern int scaledviewheight;
+extern int hiresshift; // 1 se a visao 3D esta em 640x400
 
 extern int firstflat;
 
@@ -102,7 +105,7 @@ extern player_t *viewplayer;
 extern angle_t clipangle;
 
 extern int viewangletox[FINEANGLES / 2];
-extern angle_t xtoviewangle[SCREENWIDTH + 1];
+extern angle_t xtoviewangle[MAXVIEWWIDTH + 1];
 // extern fixed_t		finetangent[FINEANGLES/2];
 
 extern fixed_t rw_distance;

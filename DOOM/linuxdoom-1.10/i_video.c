@@ -56,6 +56,7 @@ int XShmGetEventBase(Display *dpy); // problems with g++?
 #include "d_main.h"
 
 #include "doomdef.h"
+#include "r_local.h" // Julio-Rats: R_DrawHiresView
 
 #define POINTER_WARP_COUNTDOWN 1
 
@@ -87,7 +88,7 @@ int doPointerWarp = POINTER_WARP_COUNTDOWN;
 // replace each 320x200 pixel with multiply*multiply pixels.
 // According to Dave Taylor, it still is a bonehead thing
 // to use ....
-static int multiply = 1;
+static int multiply = 2; // Julio-Rats: era 1. O 2 mostra a visao 3D em 640x400
 
 //
 //  Translates the key currently in X_event
@@ -438,6 +439,8 @@ void I_FinishUpdate(void)
             olineptrs[0] += X_width / 4;
             olineptrs[1] += X_width / 4;
         }
+
+        R_DrawHiresView((byte *)image->data, X_width); // Julio-Rats
     }
     else if (multiply == 3)
     {

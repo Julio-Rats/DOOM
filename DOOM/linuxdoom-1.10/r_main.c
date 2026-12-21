@@ -90,7 +90,7 @@ int viewangletox[FINEANGLES / 2];
 // The xtoviewangleangle[] table maps a screen pixel
 // to the lowest viewangle that maps back to x ranges
 // from clipangle to -clipangle.
-angle_t xtoviewangle[SCREENWIDTH + 1];
+angle_t xtoviewangle[MAXVIEWWIDTH + 1];
 
 // UNUSED.
 // The finetangentgent[angle+FINEANGLES/4] table
@@ -632,16 +632,19 @@ void R_ExecuteSetViewSize(void)
     if (setblocks == 11)
     {
         scaledviewwidth = SCREENWIDTH;
-        viewheight = SCREENHEIGHT;
+        scaledviewheight = SCREENHEIGHT;
     }
     else
     {
         scaledviewwidth = setblocks * 32;
-        viewheight = (setblocks * 168 / 10) & ~7;
+        scaledviewheight = (setblocks * 168 / 10) & ~7;
     }
 
     detailshift = setdetail;
-    viewwidth = scaledviewwidth >> detailshift;
+    // Julio-Rats: alto detalhe em 640x400, baixo como antes
+    hiresshift = !detailshift;
+    viewwidth = (scaledviewwidth << hiresshift) >> detailshift;
+    viewheight = scaledviewheight << hiresshift;
 
     centery = viewheight / 2;
     centerx = viewwidth / 2;
@@ -665,7 +668,7 @@ void R_ExecuteSetViewSize(void)
         spanfunc = R_DrawSpanLow;
     }
 
-    R_InitBuffer(scaledviewwidth, viewheight);
+    R_InitBuffer(scaledviewwidth, scaledviewheight);
 
     R_InitTextureMapping();
 
@@ -698,7 +701,7 @@ void R_ExecuteSetViewSize(void)
         startmap = ((LIGHTLEVELS - 1 - i) * 2) * NUMCOLORMAPS / LIGHTLEVELS;
         for (j = 0; j < MAXLIGHTSCALE; j++)
         {
-            level = startmap - j * SCREENWIDTH / (viewwidth << detailshift) / DISTMAP;
+            level = startmap - j * SCREENWIDTH / scaledviewwidth / DISTMAP;
 
             if (level < 0)
                 level = 0;
@@ -842,6 +845,9 @@ void R_RenderPlayerView(player_t *player)
     if (detailshift)
         for (y = 0; y + 1 < viewheight; y += 2)
             memcpy(ylookup[y + 1] + columnofs[0], ylookup[y] + columnofs[0], scaledviewwidth);
+
+    if (hiresshift)
+        R_StoreHiresView();
 
     // Check for new console commands.
     NetUpdate();

@@ -1,7 +1,7 @@
 // Adapta o DOOM original ao WSL sem alterar o codigo dele (o jogar.sh carrega
 // esta biblioteca com LD_PRELOAD).
 //
-// Imagem: o jogo desenha em 320x200, e aqui a imagem e ampliada para o tamanho
+// Imagem: o jogo entrega 640x400, e aqui a imagem e ampliada para o tamanho
 // atual da janela, inclusive maximizada.
 //
 // Mouse: o jogo recentraliza o ponteiro a cada tique com XWarpPointer, mas no

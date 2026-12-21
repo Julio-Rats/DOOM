@@ -69,8 +69,8 @@ lighttable_t **spritelights;
 
 // constant arrays
 //  used for psprite clipping and initializing clipping
-short negonearray[SCREENWIDTH];
-short screenheightarray[SCREENWIDTH];
+short negonearray[MAXVIEWWIDTH];
+short screenheightarray[MAXVIEWWIDTH];
 
 //
 // INITIALIZATION FUNCTIONS
@@ -281,7 +281,7 @@ void R_InitSprites(char **namelist)
 {
     int i;
 
-    for (i = 0; i < SCREENWIDTH; i++)
+    for (i = 0; i < MAXVIEWWIDTH; i++)
     {
         negonearray[i] = -1;
     }
@@ -563,7 +563,7 @@ void R_ProjectSprite(mobj_t *thing)
     else
     {
         // diminished light
-        index = xscale >> (LIGHTSCALESHIFT - detailshift);
+        index = xscale >> (LIGHTSCALESHIFT + hiresshift - detailshift);
 
         if (index >= MAXLIGHTSCALE)
             index = MAXLIGHTSCALE - 1;
@@ -797,8 +797,8 @@ void R_SortVisSprites(void)
 void R_DrawSprite(vissprite_t *spr)
 {
     drawseg_t *ds;
-    short clipbot[SCREENWIDTH];
-    short cliptop[SCREENWIDTH];
+    short clipbot[MAXVIEWWIDTH];
+    short cliptop[MAXVIEWWIDTH];
     int x;
     int r1;
     int r2;

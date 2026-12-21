@@ -490,6 +490,15 @@ void ST_refreshBackground(void)
     }
 }
 
+// Julio-Rats: o WAD tem esta musica? Sem ela, o S_ChangeMusic fecha o jogo
+static boolean ST_HasMusic(int musnum)
+{
+    char name[9];
+
+    sprintf(name, "d_%s", S_music[musnum].name);
+    return W_CheckNumForName(name) >= 0;
+}
+
 // Respond to keyboard input events,
 //  intercept cheats.
 boolean
@@ -578,11 +587,14 @@ ST_Responder(event_t *ev)
                 plyr->message = STSTR_MUS;
                 cht_GetParam(&cheat_mus, buf);
 
-                if (gamemode == commercial)
+                // Julio-Rats: letras, simbolos e o zero fechavam o jogo
+                if (buf[0] < '0' || buf[0] > '9' || buf[1] < '0' || buf[1] > '9')
+                    plyr->message = STSTR_NOMUS;
+                else if (gamemode == commercial)
                 {
                     musnum = mus_runnin + (buf[0] - '0') * 10 + buf[1] - '0' - 1;
 
-                    if (((buf[0] - '0') * 10 + buf[1] - '0') > 35)
+                    if (musnum < mus_runnin || ((buf[0] - '0') * 10 + buf[1] - '0') > 35 || !ST_HasMusic(musnum))
                         plyr->message = STSTR_NOMUS;
                     else
                         S_ChangeMusic(musnum, 1);
@@ -591,7 +603,7 @@ ST_Responder(event_t *ev)
                 {
                     musnum = mus_e1m1 + (buf[0] - '1') * 9 + (buf[1] - '1');
 
-                    if (((buf[0] - '1') * 9 + buf[1] - '1') > 31)
+                    if (buf[0] == '0' || buf[1] == '0' || ((buf[0] - '1') * 9 + buf[1] - '1') > 31 || !ST_HasMusic(musnum))
                         plyr->message = STSTR_NOMUS;
                     else
                         S_ChangeMusic(musnum, 1);

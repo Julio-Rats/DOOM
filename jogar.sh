@@ -1,6 +1,7 @@
 #!/bin/bash
 # Abre o DOOM original no WSL. Uso: ./jogar.sh [opcoes do doom], ex.: ./jogar.sh -warp 1 -skill 4
 # Para escolher o WAD: ./jogar.sh -iwad doomu  ou  ./jogar.sh -iwad /pasta/doomu.wad
+# Para abrir em tela cheia: ./jogar.sh -fullscreen
 padrao="/mnt/c/DOOM - so nas ferias"
 wads="${DOOMWADDIR:-$padrao}"
 nomes="doom2f doom2 plutonia tnt doomu doom doom1" # os unicos que o jogo reconhece
@@ -23,6 +24,8 @@ while [ $# -gt 0 ]; do
         [ -n "$2" ] || { echo "Falta o WAD: -iwad doomu ou -iwad /pasta/doomu.wad"; exit 1; }
         iwad=$(caminho "$2")
         shift
+    elif [ "$1" = -fullscreen ]; then
+        export DOOM_FULLSCREEN=1 # quem faz e o wsl.c
     else
         # WADs do -file: caminho completo, porque o jogo abre em outra pasta
         arg=$1

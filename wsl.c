@@ -79,6 +79,24 @@ static Window find(Display *d, Window w, const char *title)
 static Display *host; // tela do WSLg, onde fica a janela do Xephyr
 static Window hostwin;
 
+// pede ao gerenciador de janelas para por o jogo em tela cheia, no monitor em que
+// a janela abriu. A imagem se ajusta sozinha ao novo tamanho (XShmPutImage).
+static void fullscreen(void)
+{
+    XEvent e;
+
+    memset(&e, 0, sizeof(e));
+    e.xclient.type = ClientMessage;
+    e.xclient.window = hostwin;
+    e.xclient.message_type = XInternAtom(host, "_NET_WM_STATE", False);
+    e.xclient.format = 32;
+    e.xclient.data.l[0] = 1; // liga
+    e.xclient.data.l[1] = XInternAtom(host, "_NET_WM_STATE_FULLSCREEN", False);
+    e.xclient.data.l[3] = 1; // pedido de um programa comum
+    XSendEvent(host, DefaultRootWindow(host), False,
+               SubstructureRedirectMask | SubstructureNotifyMask, &e);
+}
+
 // acha a janela do Xephyr e esconde a seta sobre ela. O WSLg ignora um cursor
 // vazio e mostra a seta dele, entao o cursor tem um unico pixel.
 static void init_host(void)
@@ -101,6 +119,8 @@ static void init_host(void)
     XDefineCursor(host, hostwin,
                   XCreatePixmapCursor(host, bits, bits, &black, &black, 0, 0));
     XFreePixmap(host, bits);
+    if (getenv("DOOM_FULLSCREEN"))
+        fullscreen();
     XSync(host, False);
 }
 

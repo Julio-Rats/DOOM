@@ -13,9 +13,10 @@
 // horizontal conta: o vertical faria o personagem andar.
 //
 // Linux sem WSL: nao ha o mouse_win.cs. Aqui mesmo, a cada tique, o ponteiro
-// da janela do Xephyr e lido e devolvido ao centro. Clicar na janela prende o
-// mouse; trocar de janela solta. DOOM_MOUSE_MODE=wsl ou linux escolhe o modo a
-// mao; sem ela, o modo vem do /proc/version.
+// da janela do Xephyr e lido e devolvido ao centro. O mouse ja
+// comeca preso; trocar de janela solta, e clicar nela prende de novo.
+// DOOM_MOUSE_MODE=wsl ou linux escolhe o modo a mao; sem ela, o modo vem do
+// /proc/version.
 //
 // Tiro: o jogo le errado o botao esquerdo. Mover o mouse com ele pressionado
 // cancela o tiro, e solta-lo ainda conta como pressionado. Por isso o botao
@@ -184,9 +185,12 @@ static void center_pointer(int width, int height)
     XFlush(host);
 }
 
+static void capture(void);
+
 // Linux sem WSL: soma quanto o ponteiro andou e o devolve ao centro
 static void read_pointer(void)
 {
+    static int first = 1; // o jogo acabou de abrir?
     Window root, child;
     XWindowAttributes a;
     int rx, ry, x, y;
@@ -197,6 +201,11 @@ static void read_pointer(void)
     {
         captured = 0;
         return;
+    }
+    if (first)
+    {
+        first = 0;
+        capture();
     }
     if (!captured || !XGetWindowAttributes(host, hostwin, &a) ||
         !XQueryPointer(host, hostwin, &root, &child, &rx, &ry, &x, &y, &mask))

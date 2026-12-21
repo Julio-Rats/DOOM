@@ -1,7 +1,7 @@
-// Lado Windows do mouse (iniciado pelo jogar.sh). Clicar na janela do DOOM prende
-// o cursor no centro dela; trocar de janela (Alt+Tab ou tecla Windows) solta. O Esc
-// nao solta, porque e o menu do jogo. Cada movimento sai como uma linha "dx dy" na
-// saida padrao, que o wsl.c le.
+// Lado Windows do mouse (iniciado pelo jogar.sh). Quando o jogo abre, o cursor ja
+// fica preso no centro da janela. Trocar de janela (Alt+Tab ou tecla Windows) solta,
+// e clicar nela prende de novo. O Esc nao solta, porque e o menu do jogo. Cada
+// movimento sai como uma linha "dx dy" na saida padrao, que o wsl.c le.
 using System;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
@@ -47,6 +47,8 @@ public static class DoomMouse
     public static void Run()
     {
         bool captured = false, wasDown = false, doom = false;
+        bool first = true;      // a janela do jogo acabou de abrir?
+        int cx = 0, cy = 0;     // centro da janela na ultima leitura
         IntPtr last = IntPtr.Zero;
         var alive = Stopwatch.StartNew();
 
@@ -58,10 +60,12 @@ public static class DoomMouse
             Send(0, 0);
             for (;; Thread.Sleep(1))
             {
-                if (alive.ElapsedMilliseconds > 1000) { Send(0, 0); alive.Restart(); }
+                bool second = alive.ElapsedMilliseconds > 1000;
+                if (second) { Send(0, 0); alive.Restart(); }
 
                 IntPtr w = GetForegroundWindow();
-                if (w != last) { last = w; doom = IsDoom(w); }
+                // o titulo pode chegar depois da janela: confere de novo
+                if (w != last || (second && !doom)) { last = w; doom = IsDoom(w); }
                 bool down = (GetAsyncKeyState(LeftButton) & 0x8000) != 0;
                 bool clicked = down && !wasDown;
                 wasDown = down;
@@ -72,18 +76,27 @@ public static class DoomMouse
                 if (!GetWindowRect(w, out r) || !GetCursorPos(out p)) continue;
                 int x = (r.left + r.right) / 2, y = (r.top + r.bottom) / 2;
 
-                if (captured)
+                if (captured && (x != cx || y != cy))
+                {
+                    // a janela mudou de lugar ou de tamanho (tela cheia, por
+                    // exemplo): so recentraliza, para a visao nao girar
+                    SetCursorPos(x, y);
+                }
+                else if (captured)
                 {
                     if (p.x == x && p.y == y) continue;
                     SetCursorPos(x, y);
                     Send(p.x - x, p.y - y);
                 }
-                else if (clicked && p.x > r.left && p.x < r.right
-                         && p.y > r.top + TitleBar && p.y < r.bottom)
+                else if (first || (clicked && p.x > r.left && p.x < r.right
+                                   && p.y > r.top + TitleBar && p.y < r.bottom))
                 {
+                    first = false;
                     captured = true;
                     SetCursorPos(x, y);
                 }
+                cx = x;
+                cy = y;
             }
         }
         catch (System.IO.IOException) { }

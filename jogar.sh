@@ -108,7 +108,7 @@ elif pactl info >/dev/null 2>&1; then
     gcc -O2 -Wall ../../musica_wsl.c -o "$DOOMWADDIR/musserver" -l:libfluidsynth.so.3 || echo "Sem musica: erro ao compilar"
 fi
 
-# Prende o mouse na janela, pelo Windows (clique captura, trocar de janela solta)
+# Prende o mouse na janela, pelo Windows (ja comeca preso; trocar de janela solta, clicar prende)
 command -v powershell.exe >/dev/null && exec 3< <(exec powershell.exe -NoProfile -Command \
     "Add-Type -Path '$(wslpath -w ../../mouse_win.cs)'; [DoomMouse]::Run()" 2>/dev/null </dev/null)
 

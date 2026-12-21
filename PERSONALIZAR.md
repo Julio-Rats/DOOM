@@ -138,6 +138,9 @@ set WSLENV=DOOM_MOUSE_SENS
 jogar.bat
 ```
 
+- **Prender na janela:** o mouse já começa preso. Alt+Tab solta, e um clique na janela prende de
+  novo. Para só prender com clique, troque `first = true` por `false` no `mouse_win.cs` (WSL) ou
+  `first = 1` por `0` no `wsl.c` (sem WSL).
 - **Níveis do menu:** a tabela `menu[10]`, no `wsl.c`, tem a velocidade de cada nível, em %.
   No original o menu quase não fazia diferença.
 - **Mouse para frente e para trás:** desligado, porque faria o personagem andar.

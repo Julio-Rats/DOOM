@@ -15,6 +15,8 @@ Veja o [INSTALAR.md](INSTALAR.md): pacotes, onde colocar o WAD e como abrir.
 
 O WAD (`doom2.wad`, `doom.wad` etc.) não vem junto: use o seu.
 
+Para mudar volume, mouse, teclas, janela ou gráficos, veja o [PERSONALIZAR.md](PERSONALIZAR.md).
+
 ## O que foi feito
 
 | Arquivo | Para que serve |
@@ -26,8 +28,9 @@ O WAD (`doom2.wad`, `doom.wad` etc.) não vem junto: use o seu.
 | `som_win.cs` | efeitos sonoros direto no Windows, sem o atraso do áudio do WSL |
 | `musica_wsl.c` | música do WAD tocada com a biblioteca do fluidsynth |
 
-No código original (`DOOM/`) só entrou o necessário para o port: as funções de
-música, que vieram vazias, e algumas correções. Cada mudança está marcada:
+No código original (`DOOM/`) entraram as funções de música, que vieram vazias, o
+alto detalhe em 640x400, o baixo detalhe (F5) e correções de defeitos. As mudanças
+estão marcadas:
 
 ```
 grep -rn Julio-Rats DOOM

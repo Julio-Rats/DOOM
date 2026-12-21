@@ -1,0 +1,204 @@
+# O que foi personalizado e como mudar
+
+Cada item diz o que mudou em relação ao DOOM original, onde fica e como alterar.
+Para instalar e abrir o jogo, veja o [INSTALAR.md](INSTALAR.md).
+
+## Antes de mexer
+
+| Onde você mudou | O que fazer depois |
+|---|---|
+| Arquivos `.c` | nada: o `jogar.sh` compila sozinho ao abrir o jogo |
+| `som_win.cs`, `mouse_win.cs`, `jogar.sh` | nada: valem na próxima abertura |
+| Arquivos `.h` da pasta `DOOM/` | apague os compilados (abaixo): o `Makefile` original não percebe mudança em `.h` |
+| `~/.doomrc` | nada, mas edite com o jogo fechado: ele regrava o arquivo ao sair |
+
+Para apagar os compilados, no terminal do Ubuntu, nesta pasta:
+
+```bash
+rm -rf DOOM/linuxdoom-1.10/linux/* DOOM/sndserv/linux/*
+```
+
+Para listar tudo que mudou no código original:
+
+```bash
+grep -rn Julio-Rats DOOM
+```
+
+## Ajustes rápidos
+
+| O que | Valor atual | Onde |
+|---|---|---|
+| Volume máximo da música | `MAXGAIN 0.7` | `musica_wsl.c` |
+| Volume dos efeitos | `GAIN 8` | `som_wsl.c` |
+| Velocidade do mouse | `40` (%) | `DOOM_MOUSE_SENS`, no `jogar.sh` |
+| Tamanho inicial da janela | `960x600` | linha do `Xephyr`, no `jogar.sh` |
+| Pasta padrão dos WADs | `/mnt/c/DOOM - so nas ferias` | `padrao=`, no `jogar.sh` |
+| Teclas, volumes, tamanho da tela | | `~/.doomrc` |
+
+## Imagem
+
+### Alto e baixo detalhe (F5)
+
+O F5 e a opção "Graphic Detail" do menu alternam entre os dois. A escolha fica salva.
+
+| Modo | Visão 3D | No original |
+|---|---|---|
+| Alto | 640x400 | 320x200 |
+| Baixo | 160x200, com pixels dobrados na horizontal | igual ao DOS (no código de Linux não funcionava) |
+
+Menu, barra de status, mapa e textos são sempre desenhados em 320x200 e ampliados.
+
+**Deixar o baixo detalhe mais grosseiro (pixels 2x2):** no `R_RenderPlayerView` (`r_main.c`), coloque no começo da função:
+
+```c
+    extern byte *ylookup[];
+    extern int columnofs[];
+    int y;
+```
+
+e logo depois de `R_DrawMasked();`:
+
+```c
+    if (detailshift)
+        for (y = 0; y + 1 < viewheight; y += 2)
+            memcpy(ylookup[y + 1] + columnofs[0], ylookup[y] + columnofs[0], scaledviewwidth);
+```
+
+O arquivo também precisa de `#include <string.h>`.
+
+**Alto detalhe em outra resolução:** não é um valor só. O dobro (2x) está fixo no `r_draw.c`
+(`R_InitBuffer`, `R_StoreHiresView`, `R_DrawHiresView`), no `hiresshift` do `r_main.c`, em
+`MAXVIEWWIDTH` e `MAXVIEWHEIGHT` (`doomdef.h`) e no `multiply` do `i_video.c`. A mudança
+completa está no commit `c2af6aa`.
+
+### Janela
+
+O `wsl.c` amplia a imagem para o tamanho da janela, mantendo a proporção. O tamanho inicial
+fica no `jogar.sh`:
+
+```bash
+Xephyr :2 -ac -resizeable -screen 960x600x8 ...
+```
+
+Troque só o `960x600`. O `x8` no fim são os 8 bits de cor, que o jogo exige. Múltiplos de
+640x400, como `1280x800`, deixam todos os pixels do mesmo tamanho.
+
+**Abrir em tela cheia:** use a opção `-fullscreen`, junto com as outras se quiser:
+
+```
+jogar.bat -fullscreen
+jogar.bat -fullscreen -iwad doomu
+```
+
+Para abrir sempre assim, acrescente a opção na linha do `jogar.bat`: `./jogar.sh -fullscreen %*`.
+
+## Som
+
+### Música
+
+O código original não tocava música. O `musica_wsl.c` toca, com o `fluidsynth`.
+
+- **Volume máximo:** `MAXGAIN`, no `musica_wsl.c`. Era `0.35`, agora é `0.7`. O volume do menu
+  divide esse valor em 15 níveis.
+- **Picos:** o que passa de `KNEE` (`0.8`, ou 80% do limite) é arredondado, para não chiar.
+  Quanto maior o `MAXGAIN`, mais picos são arredondados.
+- **Instrumentos:** defina `DOOM_SF2` com outro arquivo `.sf2`:
+
+```bash
+DOOM_SF2=/pasta/outro.sf2 ./jogar.sh
+```
+
+### Efeitos sonoros
+
+Quem mistura os efeitos é o servidor de som original (`DOOM/sndserv`). O `som_wsl.c` leva o
+som até o Windows (`som_win.cs`) ou, sem WSL, até o `pacat`.
+
+- **Volume:** `GAIN`, no `som_wsl.c`. O jogo manda de 0 a 15 e o servidor espera de 0 a 127,
+  por isso o `8`. Acima disso os sons mais altos podem estourar.
+- **Atraso:** se o som falhar ou picotar, aumente a fila, que também aumenta o atraso:
+  - no WSL: `MaxQueue` (`6`) e `Prime` (`2`), no `som_win.cs`;
+  - sem WSL: `--latency-msec=25`, no `som_wsl.c`;
+  - nos dois: `SAMPLECOUNT` (`128`, era `512`), no `DOOM/sndserv/soundsrv.h`. Se mudar, mude
+    junto o `Chunk` do `som_win.cs`, que é 4 vezes esse valor.
+
+## Mouse
+
+- **Velocidade:** `DOOM_MOUSE_SENS`, em %. Menor é mais lento. O padrão, `40`, fica no
+  `jogar.sh`. Só para uma partida:
+
+```bash
+DOOM_MOUSE_SENS=60 ./jogar.sh
+```
+
+No Windows, antes de abrir o `jogar.bat` no Prompt de Comando:
+
+```bat
+set DOOM_MOUSE_SENS=60
+set WSLENV=DOOM_MOUSE_SENS
+jogar.bat
+```
+
+- **Níveis do menu:** a tabela `menu[10]`, no `wsl.c`, tem a velocidade de cada nível, em %.
+  No original o menu quase não fazia diferença.
+- **Mouse para frente e para trás:** desligado, porque faria o personagem andar.
+- **Modo:** `DOOM_MOUSE_MODE=wsl` ou `linux` força o jeito de prender o mouse.
+
+## Teclas e preferências (`~/.doomrc`)
+
+O jogo guarda as preferências nesse arquivo, dentro do Ubuntu. Para editar, com o jogo fechado:
+
+```bash
+nano ~/.doomrc
+```
+
+As teclas são números. Letras usam o código ASCII minúsculo. Para jogar com WASD:
+
+| Opção | Ação | Original | WASD |
+|---|---|---|---|
+| `key_up` | andar para frente | 173 (seta) | 119 (`w`) |
+| `key_down` | andar para trás | 175 (seta) | 115 (`s`) |
+| `key_strafeleft` | passo para a esquerda | 44 (`,`) | 97 (`a`) |
+| `key_straferight` | passo para a direita | 46 (`.`) | 100 (`d`) |
+| `key_use` | abrir portas | 32 (espaço) | 101 (`e`) |
+| `key_left`, `key_right` | virar | 172, 174 (setas) | |
+| `key_fire` | atirar | 157 (Ctrl) | |
+| `key_speed` | correr | 182 (Shift) | |
+
+O clique esquerdo aciona o Ctrl (`wsl.c`). Se você mudar o `key_fire`, o clique pode falhar.
+
+Outras opções úteis:
+
+| Opção | O que é |
+|---|---|
+| `sfx_volume`, `music_volume` | volumes, de 0 a 15 |
+| `mouse_sensitivity` | nível do mouse no menu, de 0 a 9 |
+| `screenblocks` | tamanho da visão, de 3 a 11 (11 é tela cheia, sem a barra) |
+| `detaillevel` | 0 é alto, 1 é baixo |
+| `usegamma` | brilho, de 0 a 4 (F11) |
+
+Para voltar tudo ao padrão, apague o arquivo: o jogo cria outro.
+
+## Escolha do WAD
+
+- `-iwad` escolhe o WAD pelo nome ou pelo caminho: `jogar.bat -iwad doomu`.
+- Sem ele, o jogo abre o primeiro que achar nesta ordem: `doom2f`, `doom2`, `plutonia`, `tnt`,
+  `doomu`, `doom`, `doom1`. A ordem é do código original (`d_main.c`).
+- A pasta padrão é a linha `padrao=`, no `jogar.sh`. `DOOMWADDIR` troca a pasta só naquela vez.
+- `-file` abre mods. Arquivos `.deh` não funcionam: o código original não lê.
+- As outras opções vão direto para o jogo: `-warp`, `-skill`, `-nomonsters`, `-fast`, `-respawn`.
+
+## Correções no jogo original
+
+Não têm ajuste, mas mudam o comportamento de 1997:
+
+| O que | Antes | Agora | Onde |
+|---|---|---|---|
+| Carregar save | fechava com "Couldn't read file" | carrega | `m_misc.c`, `w_wad.c` |
+| F1 no Ultimate Doom | mostrava os créditos | mostra a ajuda | `m_menu.c` |
+| `idmus` com número errado | fechava o jogo | "IMPOSSIBLE SELECTION" | `st_stuff.c` |
+| Jogador no canto exato de uma parede | podia fechar o jogo | funciona | `r_main.c` |
+| Aviso "16bit and not pre-cached" | aparecia ao tocar os efeitos | não aparece | `s_sound.c` |
+| Limites da visão 3D | 256 paredes, 128 planos | 512 e 256 | `r_defs.h`, `r_plane.c` |
+
+Os saves (`doomsav0.dsg` a `doomsav5.dsg`) ficam em `DOOM/linuxdoom-1.10` e são os mesmos para
+todos os WADs. Carregue cada save com o WAD em que ele foi feito.

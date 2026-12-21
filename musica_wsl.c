@@ -209,16 +209,48 @@ static int command(void)
     return 1;
 }
 
+// O fluidsynth testa aqui todos os drivers de audio dele e reclama no terminal
+// (SDL3, GLib), mas o som sai pelo pacat: esconde so essas mensagens
+static void *quiet_synth(void)
+{
+    int saved = dup(2), null = open("/dev/null", O_WRONLY | O_CLOEXEC);
+    void *settings, *result = NULL;
+
+    if (saved >= 0 && null >= 0)
+        dup2(null, 2);
+    settings = new_fluid_settings();
+    if (settings)
+        result = new_fluid_synth(settings);
+    if (saved >= 0)
+    {
+        dup2(saved, 2);
+        close(saved);
+    }
+    if (null >= 0)
+        close(null);
+    return result;
+}
+
 static int open_synth(void)
 {
     char *font = getenv("DOOM_SF2");
-    void *settings = new_fluid_settings();
     int fds[2];
 
-    if (!font || !settings || !(synth = new_fluid_synth(settings)))
+    if (!(synth = quiet_synth()))
+    {
+        fprintf(stderr, "Sem musica: o fluidsynth nao abriu\n");
         return 0;
-    if (fluid_synth_sfload(synth, font, 1) < 0 || pipe(fds))
+    }
+    if (!font || fluid_synth_sfload(synth, font, 1) < 0)
+    {
+        fprintf(stderr, "Sem musica: nao abriu o soundfont [%s]\n", font ? font : "");
         return 0;
+    }
+    if (pipe(fds))
+    {
+        perror("Sem musica: pipe");
+        return 0;
+    }
     fluid_synth_set_gain(synth, 0);
     if (fork() == 0)
     {
@@ -269,6 +301,9 @@ int main(void)
         fluid_synth_write_s16(synth, n, sound, 0, 2, sound, 1, 2);
         // o pipe cheio segura o programa no ritmo do audio
         if (write(out, sound, n * 4) != n * 4)
+        {
+            fprintf(stderr, "Sem musica: o pacat fechou\n");
             return 1;
+        }
     }
 }

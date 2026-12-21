@@ -328,7 +328,7 @@ void S_StartSoundAtVolume(void *origin_p,
     if (sfx->lumpnum < 0)
         sfx->lumpnum = I_GetSfxLumpNum(sfx);
 
-#ifndef SNDSRV
+#ifndef SNDSERV // Julio-Rats: era SNDSRV, e o aviso aparecia a cada som
     // cache data if necessary
     if (!sfx->data)
     {

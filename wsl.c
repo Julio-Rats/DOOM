@@ -13,8 +13,9 @@
 // horizontal conta: o vertical faria o personagem andar.
 //
 // Linux sem WSL: nao ha o mouse_win.cs. Aqui mesmo, a cada tique, o ponteiro
-// da janela do Xephyr e lido e devolvido ao centro. O mouse ja
-// comeca preso; trocar de janela solta, e clicar nela prende de novo.
+// da janela do Xephyr e lido e devolvido ao centro. O mouse fica
+// preso enquanto a janela esta em foco; trocar de janela solta, e voltar prende
+// de novo. Voltar clicando na barra de titulo nao prende.
 // DOOM_MOUSE_MODE=wsl ou linux escolhe o modo a mao; sem ela, o modo vem do
 // /proc/version.
 //
@@ -185,12 +186,14 @@ static void center_pointer(int width, int height)
     XFlush(host);
 }
 
+#define AUTO_CAPTURE 1 // prende sozinho? 0: so com clique
+
 static void capture(void);
 
 // Linux sem WSL: soma quanto o ponteiro andou e o devolve ao centro
 static void read_pointer(void)
 {
-    static int first = 1; // o jogo acabou de abrir?
+    static int infocus; // a janela ja estava em foco?
     Window root, child;
     XWindowAttributes a;
     int rx, ry, x, y;
@@ -199,13 +202,16 @@ static void read_pointer(void)
     init_host();
     if (!hostwin || !focused())
     {
-        captured = 0;
+        captured = infocus = 0;
         return;
     }
-    if (first)
+    if (!infocus)
     {
-        first = 0;
-        capture();
+        infocus = 1;
+        if (AUTO_CAPTURE &&
+            XQueryPointer(host, hostwin, &root, &child, &rx, &ry, &x, &y, &mask) &&
+            !(mask & Button1Mask))
+            capture();
     }
     if (!captured || !XGetWindowAttributes(host, hostwin, &a) ||
         !XQueryPointer(host, hostwin, &root, &child, &rx, &ry, &x, &y, &mask))

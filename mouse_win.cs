@@ -1,7 +1,9 @@
-// Lado Windows do mouse (iniciado pelo jogar.sh). Quando o jogo abre, o cursor ja
-// fica preso no centro da janela. Trocar de janela (Alt+Tab ou tecla Windows) solta,
-// e clicar nela prende de novo. O Esc nao solta, porque e o menu do jogo. Cada
-// movimento sai como uma linha "dx dy" na saida padrao, que o wsl.c le.
+// Lado Windows do mouse (iniciado pelo jogar.sh). O cursor fica preso no
+// centro da janela do jogo sempre que ela esta ativa. Trocar de janela (Alt+Tab ou
+// tecla Windows) solta, e voltar prende de novo. Voltar com um clique na barra de
+// titulo nao prende, para dar para mover ou fechar a janela; um clique na imagem
+// prende. O Esc nao solta, porque e o menu do jogo. Cada movimento sai como uma
+// linha "dx dy" na saida padrao, que o wsl.c le.
 using System;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
@@ -25,6 +27,7 @@ public static class DoomMouse
     static extern int GetWindowText(IntPtr w, StringBuilder s, int max);
 
     const int LeftButton = 1;
+    const bool Auto = true;     // prende sozinho? false: so com clique
     const int TitleBar = 80;    // topo da janela: o clique ali nao captura
 
     static bool IsDoom(IntPtr w)
@@ -47,7 +50,7 @@ public static class DoomMouse
     public static void Run()
     {
         bool captured = false, wasDown = false, doom = false;
-        bool first = true;      // a janela do jogo acabou de abrir?
+        bool enter = false;     // o jogo acabou de virar a janela ativa?
         int cx = 0, cy = 0;     // centro da janela na ultima leitura
         IntPtr last = IntPtr.Zero;
         var alive = Stopwatch.StartNew();
@@ -64,9 +67,14 @@ public static class DoomMouse
                 if (second) { Send(0, 0); alive.Restart(); }
 
                 IntPtr w = GetForegroundWindow();
-                // o titulo pode chegar depois da janela: confere de novo
-                if (w != last || (second && !doom)) { last = w; doom = IsDoom(w); }
                 bool down = (GetAsyncKeyState(LeftButton) & 0x8000) != 0;
+                // o titulo pode chegar depois da janela: confere de novo
+                if (w != last || (second && !doom))
+                {
+                    last = w;
+                    doom = IsDoom(w);
+                    enter = Auto && doom && !down;
+                }
                 bool clicked = down && !wasDown;
                 wasDown = down;
                 if (!doom) { captured = false; continue; }
@@ -88,10 +96,10 @@ public static class DoomMouse
                     SetCursorPos(x, y);
                     Send(p.x - x, p.y - y);
                 }
-                else if (first || (clicked && p.x > r.left && p.x < r.right
+                else if (enter || (clicked && p.x > r.left && p.x < r.right
                                    && p.y > r.top + TitleBar && p.y < r.bottom))
                 {
-                    first = false;
+                    enter = false;
                     captured = true;
                     SetCursorPos(x, y);
                 }

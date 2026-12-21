@@ -75,7 +75,7 @@ O mesmo `jogar.sh` funciona, com os mesmos pacotes. O modo é escolhido sozinho:
 | Música | `fluidsynth`, pelo áudio do WSL | `fluidsynth`, pelo `pacat` |
 
 No Linux sem WSL, indique a pasta do WAD: `DOOMWADDIR=/pasta/do/wad ./jogar.sh`.
-O mouse já começa preso na janela. Trocar de janela solta; clicar nela prende de novo.
+O mouse fica preso na janela do jogo. Trocar de janela solta; voltar prende de novo.
 Para forçar o modo do mouse: `DOOM_MOUSE_MODE=wsl` ou `DOOM_MOUSE_MODE=linux`.
 
 Para levar a outro computador, copie esta pasta inteira. Só clonar o repositório da id Software não basta, porque ele não tem as mudanças feitas aqui.

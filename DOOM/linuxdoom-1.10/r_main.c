@@ -376,6 +376,10 @@ R_PointToDist(fixed_t x,
         dy = temp;
     }
 
+    // Julio-Rats: em cima do ponto, dividia por zero e o jogo caia
+    if (!dx)
+        return 0;
+
     angle = (tantoangle[FixedDiv(dy, dx) >> DBITS] + ANG90) >> ANGLETOFINESHIFT;
 
     // use as cosine

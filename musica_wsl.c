@@ -1,0 +1,274 @@
+// Servidor de musica do DOOM, aberto pelo jogo (i_sound.c) como o sndserver.
+//
+// Recebe a musica do WAD (formato MUS) pela entrada padrao, gera o som com a
+// biblioteca do fluidsynth e manda para o pacat. O tempo e contado em amostras
+// de audio, entao cada nota sai no ponto exato. Comandos:
+//   m<tamanho><dados>  carrega uma musica      p<0 ou 1>  toca (1 repete)
+//   s  para    z  pausa    r  continua         v<0 a 15>  volume    q  sai
+#define _GNU_SOURCE
+#include <fcntl.h>
+#include <poll.h>
+#include <signal.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+
+// funcoes da libfluidsynth, declaradas aqui para nao exigir o pacote -dev
+void *new_fluid_settings(void);
+void *new_fluid_synth(void *settings);
+int fluid_synth_sfload(void *synth, const char *file, int reset);
+int fluid_synth_noteon(void *synth, int chan, int key, int vel);
+int fluid_synth_noteoff(void *synth, int chan, int key);
+int fluid_synth_cc(void *synth, int chan, int control, int value);
+int fluid_synth_pitch_bend(void *synth, int chan, int value);
+int fluid_synth_program_change(void *synth, int chan, int program);
+void fluid_synth_set_gain(void *synth, float gain);
+int fluid_synth_write_s16(void *synth, int len, void *left, int loff, int lincr,
+                          void *right, int roff, int rincr);
+
+#define TICK 315     // amostras por tique: 44100 Hz / 140 tiques
+#define MAXGAIN 0.35 // ganho com o volume no maximo, sem estourar
+
+static void *synth;
+static int out; // pipe para o pacat
+static unsigned char *song;
+static int size, start; // tamanho e inicio das notas
+static int pos, playing, paused, repeat;
+static long long left;   // amostras ate o proximo evento
+static long long length; // tiques tocados desde o inicio
+static int velocity[16];
+
+static void silence(void)
+{
+    int c;
+    for (c = 0; c < 16; c++)
+        fluid_synth_cc(synth, c, 120, 0);
+}
+
+static void rewind_song(void)
+{
+    int c;
+
+    silence();
+    for (c = 0; c < 16; c++)
+    {
+        fluid_synth_cc(synth, c, 121, 0);
+        fluid_synth_cc(synth, c, 7, 127);
+        fluid_synth_pitch_bend(synth, c, 8192);
+        velocity[c] = 127;
+    }
+    pos = start;
+    length = 0;
+}
+
+static int byte(void)
+{
+    return pos < size ? song[pos++] : -1;
+}
+
+// toca os eventos deste instante e conta o tempo ate os proximos
+static void step(void)
+{
+    // controles do MUS e os equivalentes no MIDI (0 e 1 sao tratados a parte)
+    static const int control[] = {0, 0, 1, 7, 10, 11, 91, 93, 64, 67};
+    static const int system[] = {120, 123, 126, 127, 121};
+    int event, c, a, b, delay = 0;
+
+    do
+    {
+        event = byte();
+        if (event < 0)
+        {
+            playing = 0;
+            silence();
+            return;
+        }
+        c = event & 15;
+        c = c == 15 ? 9 : c >= 9 ? c + 1
+                                 : c; // 15 e a bateria no MUS
+        switch ((event >> 4) & 7)
+        {
+        case 0:
+            fluid_synth_noteoff(synth, c, byte() & 127);
+            break;
+        case 1:
+            a = byte();
+            if (a & 128)
+                velocity[c] = byte() & 127;
+            fluid_synth_noteon(synth, c, a & 127, velocity[c]);
+            break;
+        case 2:
+            fluid_synth_pitch_bend(synth, c, (byte() & 255) * 64);
+            break;
+        case 3:
+            a = byte();
+            if (a >= 10 && a <= 14)
+                fluid_synth_cc(synth, c, system[a - 10], 0);
+            break;
+        case 4:
+            a = byte();
+            b = byte() & 127;
+            if (a == 0)
+                fluid_synth_program_change(synth, c, b);
+            else if (a >= 2 && a <= 9)
+                fluid_synth_cc(synth, c, control[a], b);
+            break;
+        case 6: // fim da musica
+            if (repeat && length > 0)
+                rewind_song();
+            else
+            {
+                playing = 0;
+                silence();
+            }
+            return;
+        case 7:
+            byte();
+            break;
+        }
+    } while (!(event & 128));
+
+    do
+    {
+        a = byte();
+        if (a < 0)
+            break;
+        delay = delay * 128 + (a & 127);
+    } while (a & 128);
+    length += delay;
+    left = (long long)delay * TICK;
+}
+
+static int get(void *data, int count)
+{
+    int n, done = 0;
+
+    while (done < count)
+    {
+        n = read(0, (char *)data + done, count - done);
+        if (n <= 0)
+            return 0;
+        done += n;
+    }
+    return 1;
+}
+
+// le um comando do jogo; devolve 0 para sair
+static int command(void)
+{
+    char c, value;
+
+    if (!get(&c, 1))
+        return 0;
+    switch (c)
+    {
+    case 'm':
+        playing = 0;
+        silence();
+        free(song);
+        if (!get(&size, sizeof(size)) || size < 16 || size > 1 << 20)
+            return 0;
+        song = malloc(size);
+        if (!song || !get(song, size))
+            return 0;
+        start = song[6] | song[7] << 8;
+        break;
+    case 'p':
+        if (!get(&value, 1))
+            return 0;
+        if (!song)
+            break;
+        repeat = value == '1';
+        rewind_song();
+        paused = 0;
+        playing = 1;
+        left = 0;
+        break;
+    case 's':
+        playing = 0;
+        silence();
+        break;
+    case 'z':
+        paused = 1;
+        silence();
+        break;
+    case 'r':
+        paused = 0;
+        break;
+    case 'v':
+        if (!get(&value, 1))
+            return 0;
+        if (value > 15)
+            value = 15; // o jogo manda 127 antes do volume certo
+        fluid_synth_set_gain(synth, value * MAXGAIN / 15);
+        break;
+    case 'q':
+        return 0;
+    }
+    return 1;
+}
+
+static int open_synth(void)
+{
+    char *font = getenv("DOOM_SF2");
+    void *settings = new_fluid_settings();
+    int fds[2];
+
+    if (!font || !settings || !(synth = new_fluid_synth(settings)))
+        return 0;
+    if (fluid_synth_sfload(synth, font, 1) < 0 || pipe(fds))
+        return 0;
+    fluid_synth_set_gain(synth, 0);
+    if (fork() == 0)
+    {
+        dup2(fds[0], 0);
+        close(fds[0]);
+        close(fds[1]);
+        execlp("pacat", "pacat", "--playback", "--raw", "--format=s16le",
+               "--rate=44100", "--channels=2", "--latency-msec=80",
+               "--client-name=DOOM", "--stream-name=Musica", (char *)NULL);
+        _exit(1);
+    }
+    close(fds[0]);
+    out = fds[1];
+    fcntl(out, F_SETPIPE_SZ, 4096); // fila curta, para o volume reagir logo
+    return 1;
+}
+
+int main(void)
+{
+    struct pollfd in = {0, POLLIN, 0};
+    short sound[TICK * 2];
+    int fd, n;
+
+    for (fd = 3; fd < 16; fd++)
+        close(fd);
+    signal(SIGPIPE, SIG_IGN);
+    if (!open_synth())
+        return 1;
+
+    for (;;)
+    {
+        while (poll(&in, 1, 0) > 0)
+            if (!command())
+                return 0;
+
+        n = TICK;
+        if (playing && !paused)
+        {
+            while (playing && left == 0)
+                step();
+            if (playing)
+            {
+                if (left < n)
+                    n = left;
+                left -= n;
+            }
+        }
+        fluid_synth_write_s16(synth, n, sound, 0, 2, sound, 1, 2);
+        // o pipe cheio segura o programa no ritmo do audio
+        if (write(out, sound, n * 4) != n * 4)
+            return 1;
+    }
+}

@@ -1,0 +1,7 @@
+# compilados
+linux/
+*.o
+*.so
+# arquivos do jogo, que nao podem ser distribuidos
+*.wad
+*.WAD

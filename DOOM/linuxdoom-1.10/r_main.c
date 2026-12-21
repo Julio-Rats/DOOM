@@ -658,8 +658,9 @@ void R_ExecuteSetViewSize(void)
     else
     {
         colfunc = basecolfunc = R_DrawColumnLow;
-        fuzzcolfunc = R_DrawFuzzColumn;
-        transcolfunc = R_DrawTranslatedColumn;
+        // Julio-Rats: usava as versoes do alto detalhe
+        fuzzcolfunc = R_DrawFuzzColumnLow;
+        transcolfunc = R_DrawTranslatedColumnLow;
         spanfunc = R_DrawSpanLow;
     }
 

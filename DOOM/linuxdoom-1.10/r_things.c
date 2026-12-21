@@ -387,7 +387,7 @@ void R_DrawVisSprite(vissprite_t *vis,
     }
     else if (vis->mobjflags & MF_TRANSLATION)
     {
-        colfunc = R_DrawTranslatedColumn;
+        colfunc = transcolfunc; // Julio-Rats: era R_DrawTranslatedColumn, so para o alto detalhe
         dc_translation = translationtables - 256 +
                          ((vis->mobjflags & MF_TRANSLATION) >> (MF_TRANSSHIFT - 8));
     }

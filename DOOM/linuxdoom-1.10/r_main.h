@@ -91,6 +91,7 @@ extern int detailshift;
 extern void (*colfunc)(void);
 extern void (*basecolfunc)(void);
 extern void (*fuzzcolfunc)(void);
+extern void (*transcolfunc)(void); // Julio-Rats: usada no r_things.c
 // No shadow effects on floors.
 extern void (*spanfunc)(void);
 

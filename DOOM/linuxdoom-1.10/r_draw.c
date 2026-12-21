@@ -203,6 +203,7 @@ void R_DrawColumnLow(void)
     byte *dest2;
     fixed_t frac;
     fixed_t fracstep;
+    int x;
 
     count = dc_yh - dc_yl;
 
@@ -211,7 +212,7 @@ void R_DrawColumnLow(void)
         return;
 
 #ifdef RANGECHECK
-    if ((unsigned)dc_x >= SCREENWIDTH || dc_yl < 0 || dc_yh >= SCREENHEIGHT)
+    if ((unsigned)dc_x >= SCREENWIDTH / 2 || dc_yl < 0 || dc_yh >= SCREENHEIGHT)
     {
 
         I_Error("R_DrawColumn: %i to %i at %i", dc_yl, dc_yh, dc_x);
@@ -219,17 +220,17 @@ void R_DrawColumnLow(void)
     //	dccount++;
 #endif
     // Blocky mode, need to multiply by 2.
-    dc_x <<= 1;
+    // Julio-Rats: alterava o dc_x, que ainda e usado por quem chama
+    x = dc_x << 1;
 
-    dest = ylookup[dc_yl] + columnofs[dc_x];
-    dest2 = ylookup[dc_yl] + columnofs[dc_x + 1];
+    dest = ylookup[dc_yl] + columnofs[x];
+    dest2 = ylookup[dc_yl] + columnofs[x + 1];
 
     fracstep = dc_iscale;
     frac = dc_texturemid + (dc_yl - centery) * fracstep;
 
     do
     {
-        // Hack. Does not work corretly.
         *dest2 = *dest = dc_colormap[dc_source[(frac >> FRACBITS) & 127]];
         dest += SCREENWIDTH;
         dest2 += SCREENWIDTH;
@@ -345,6 +346,52 @@ void R_DrawFuzzColumn(void)
     } while (count--);
 }
 
+// Julio-Rats: versao do baixo detalhe, com colunas de 2 pixels
+void R_DrawFuzzColumnLow(void)
+{
+    int count;
+    int x;
+    byte *dest;
+    byte *dest2;
+
+    // Adjust borders, as above.
+    if (!dc_yl)
+        dc_yl = 1;
+
+    if (dc_yh == viewheight - 1)
+        dc_yh = viewheight - 2;
+
+    count = dc_yh - dc_yl;
+
+    if (count < 0)
+        return;
+
+    x = dc_x << 1;
+
+#ifdef RANGECHECK
+    if ((unsigned)x >= SCREENWIDTH || dc_yl < 0 || dc_yh >= SCREENHEIGHT)
+    {
+        I_Error("R_DrawFuzzColumnLow: %i to %i at %i",
+                dc_yl, dc_yh, dc_x);
+    }
+#endif
+
+    dest = ylookup[dc_yl] + columnofs[x];
+    dest2 = ylookup[dc_yl] + columnofs[x + 1];
+
+    do
+    {
+        *dest = colormaps[6 * 256 + dest[fuzzoffset[fuzzpos]]];
+        *dest2 = colormaps[6 * 256 + dest2[fuzzoffset[fuzzpos]]];
+
+        if (++fuzzpos == FUZZTABLE)
+            fuzzpos = 0;
+
+        dest += SCREENWIDTH;
+        dest2 += SCREENWIDTH;
+    } while (count--);
+}
+
 //
 // R_DrawTranslatedColumn
 // Used to draw player sprites
@@ -412,6 +459,46 @@ void R_DrawTranslatedColumn(void)
         //  is mapped to gray, red, black/indigo.
         *dest = dc_colormap[dc_translation[dc_source[frac >> FRACBITS]]];
         dest += SCREENWIDTH;
+
+        frac += fracstep;
+    } while (count--);
+}
+
+// Julio-Rats: versao do baixo detalhe, com colunas de 2 pixels
+void R_DrawTranslatedColumnLow(void)
+{
+    int count;
+    int x;
+    byte *dest;
+    byte *dest2;
+    fixed_t frac;
+    fixed_t fracstep;
+
+    count = dc_yh - dc_yl;
+    if (count < 0)
+        return;
+
+    x = dc_x << 1;
+
+#ifdef RANGECHECK
+    if ((unsigned)x >= SCREENWIDTH || dc_yl < 0 || dc_yh >= SCREENHEIGHT)
+    {
+        I_Error("R_DrawTranslatedColumnLow: %i to %i at %i",
+                dc_yl, dc_yh, dc_x);
+    }
+#endif
+
+    dest = ylookup[dc_yl] + columnofs[x];
+    dest2 = ylookup[dc_yl] + columnofs[x + 1];
+
+    fracstep = dc_iscale;
+    frac = dc_texturemid + (dc_yl - centery) * fracstep;
+
+    do
+    {
+        *dest2 = *dest = dc_colormap[dc_translation[dc_source[frac >> FRACBITS]]];
+        dest += SCREENWIDTH;
+        dest2 += SCREENWIDTH;
 
         frac += fracstep;
     } while (count--);
@@ -617,12 +704,11 @@ void R_DrawSpanLow(void)
     yfrac = ds_yfrac;
 
     // Blocky mode, need to multiply by 2.
-    ds_x1 <<= 1;
-    ds_x2 <<= 1;
-
-    dest = ylookup[ds_y] + columnofs[ds_x1];
-
+    // Julio-Rats: o laco ja desenha 2 pixels por vez, entao a contagem nao dobra
     count = ds_x2 - ds_x1;
+
+    dest = ylookup[ds_y] + columnofs[ds_x1 << 1];
+
     do
     {
         spot = ((yfrac >> (16 - 6)) & (63 * 64)) + ((xfrac >> 16) & 63);

@@ -72,10 +72,6 @@ fi
 ls "$DOOMWADDIR"/*.wad >/dev/null 2>&1 ||
     { echo "Nenhum WAD em '$wads': use DOOMWADDIR=/pasta/do/wad ./jogar.sh"; exit 1; }
 
-# O baixo detalhe (F5 ou Graphic Detail no menu) nao funciona no jogo original e
-# quebra a imagem na proxima abertura: volta sempre para o detalhe alto
-[ -f ~/.doomrc ] && sed -i -E 's/^(detaillevel[[:space:]]+)1/\10/' ~/.doomrc
-
 # Som: servidor original (sndserv) com a saida no PulseAudio. So liga se o audio
 # responder, porque o jogo fecha se o servidor de som cair.
 server=../sndserv/linux

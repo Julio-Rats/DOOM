@@ -26,7 +26,6 @@
 static const char rcsid[] = "$Id: r_main.c,v 1.5 1997/02/03 22:45:12 b1 Exp $";
 
 #include <stdlib.h>
-#include <string.h> // Julio-Rats: memcpy
 #include <math.h>
 
 #include "doomdef.h"
@@ -816,10 +815,6 @@ void R_SetupFrame(player_t *player)
 //
 void R_RenderPlayerView(player_t *player)
 {
-    extern byte *ylookup[];
-    extern int columnofs[];
-    int y;
-
     R_SetupFrame(player);
 
     // Clear buffers.
@@ -844,12 +839,7 @@ void R_RenderPlayerView(player_t *player)
 
     R_DrawMasked();
 
-    // Julio-Rats: o baixo detalhe original so dobra os pixels na horizontal.
-    // Aqui cada linha par e repetida na de baixo, e o pixel fica 2x2.
-    if (detailshift)
-        for (y = 0; y + 1 < viewheight; y += 2)
-            memcpy(ylookup[y + 1] + columnofs[0], ylookup[y] + columnofs[0], scaledviewwidth);
-
+    // Julio-Rats: visao em 640x400, ver r_draw.c
     if (hiresshift)
         R_StoreHiresView();
 

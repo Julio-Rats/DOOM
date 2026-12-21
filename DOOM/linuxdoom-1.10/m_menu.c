@@ -1420,10 +1420,8 @@ boolean M_Responder(event_t *ev)
         case KEY_F1: // Help key
             M_StartControlPanel();
 
-            if (gamemode == retail)
-                currentMenu = &ReadDef2;
-            else
-                currentMenu = &ReadDef1;
+            // Julio-Rats: no Ultimate Doom abria a ReadDef2, que mostra os creditos
+            currentMenu = &ReadDef1;
 
             itemOn = 0;
             S_StartSound(NULL, sfx_swtchn);

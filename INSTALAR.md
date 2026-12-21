@@ -54,6 +54,16 @@ DOOMWADDIR=/pasta/do/wad ./jogar.sh
 
 O script compila o que faltar. Para começar direto em uma fase: `./jogar.sh -warp 1 -skill 4`.
 
+Para escolher o WAD, use `-iwad` com o nome (na pasta padrão) ou o caminho dele. O `DOOMWADDIR` é ignorado:
+
+```
+jogar.bat -iwad doomu
+jogar.bat -iwad "C:\Jogos\doomu.wad"
+./jogar.sh -iwad /pasta/doomu.wad -warp 1 3
+```
+
+Se o caminho tiver espaços, deixe entre aspas.
+
 ## 4. Linux sem WSL
 
 O mesmo `jogar.sh` funciona, com os mesmos pacotes. O modo é escolhido sozinho:

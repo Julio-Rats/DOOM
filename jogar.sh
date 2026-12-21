@@ -1,6 +1,50 @@
 #!/bin/bash
 # Abre o DOOM original no WSL. Uso: ./jogar.sh [opcoes do doom], ex.: ./jogar.sh -warp 1 -skill 4
-wads="${DOOMWADDIR:-/mnt/c/DOOM - so nas ferias}"
+# Para escolher o WAD: ./jogar.sh -iwad doomu  ou  ./jogar.sh -iwad /pasta/doomu.wad
+padrao="/mnt/c/DOOM - so nas ferias"
+wads="${DOOMWADDIR:-$padrao}"
+nomes="doom2f doom2 plutonia tnt doomu doom doom1" # os unicos que o jogo reconhece
+
+# -iwad: usa so este WAD e ignora o DOOMWADDIR. O jogo nao conhece a opcao, entao
+# ela sai da lista; o resto vai para o jogo
+iwad=
+args=()
+
+# caminho do Windows (C:\pasta\x.wad ou .\x.wad) para o do Linux
+caminho() {
+    case "$1" in
+        [A-Za-z]:*) wslpath -u "$1" ;;
+        *) printf '%s\n' "${1//\\//}" ;;
+    esac
+}
+
+while [ $# -gt 0 ]; do
+    if [ "$1" = -iwad ]; then
+        [ -n "$2" ] || { echo "Falta o WAD: -iwad doomu ou -iwad /pasta/doomu.wad"; exit 1; }
+        iwad=$(caminho "$2")
+        shift
+    else
+        # WADs do -file: caminho completo, porque o jogo abre em outra pasta
+        arg=$1
+        if [[ ${1,,} == *.wad ]]; then
+            arg=$(caminho "$1")
+            [ -f "$arg" ] && arg=$(realpath "$arg") || echo "Aviso: WAD nao encontrado: $1"
+        fi
+        args+=("$arg")
+    fi
+    shift
+done
+if [ -n "$iwad" ]; then
+    achou=
+    for wad in "$iwad" "$iwad.wad" "$padrao/$iwad" "$padrao/$iwad.wad"; do
+        [ -f "$wad" ] && { achou=$(realpath "$wad"); break; }
+    done
+    [ -n "$achou" ] || { echo "WAD nao encontrado: $iwad"; exit 1; }
+    # o jogo sabe qual e a versao pelo nome do arquivo
+    nome=$(basename "${wad,,}" .wad)
+    [[ " $nomes " == *" $nome "* ]] ||
+        { echo "O jogo nao reconhece '$nome.wad'. Nomes aceitos: $nomes (para mods, use -file)"; exit 1; }
+fi
 
 # Sensibilidade do mouse, em %: menor = camera mais lenta
 # (o menu do jogo ajusta em cima deste valor)
@@ -18,9 +62,13 @@ lib=../../wsl
 export DOOMWADDIR="${XDG_CACHE_HOME:-$HOME/.cache}/doom-wsl"
 mkdir -p "$DOOMWADDIR"
 rm -f "$DOOMWADDIR"/*.wad "$DOOMWADDIR"/{snd,mus}server
-for wad in doom2f doom2 plutonia tnt doomu doom doom1; do
-    [ -f "$wads/$wad.wad" ] && ln -s "$(realpath "$wads/$wad.wad")" "$DOOMWADDIR/$wad.wad"
-done
+if [ -n "$iwad" ]; then
+    ln -s "$achou" "$DOOMWADDIR/$nome.wad"
+else
+    for wad in $nomes; do
+        [ -f "$wads/$wad.wad" ] && ln -s "$(realpath "$wads/$wad.wad")" "$DOOMWADDIR/$wad.wad"
+    done
+fi
 ls "$DOOMWADDIR"/*.wad >/dev/null 2>&1 ||
     { echo "Nenhum WAD em '$wads': use DOOMWADDIR=/pasta/do/wad ./jogar.sh"; exit 1; }
 
@@ -72,4 +120,4 @@ xephyr=$!
 trap 'kill $xephyr 2>/dev/null' EXIT
 for _ in $(seq 100); do grep -q 'X11-unix/X2$' /proc/net/unix && break; sleep 0.1; done
 
-DOOM_MOUSE_FD=$([ -e /dev/fd/3 ] && echo 3 || echo -1) DOOM_HOST_DISPLAY=$host LD_PRELOAD=$lib.so DISPLAY=:2 ${DOOM_BIN:-./linux/linuxxdoom} -grabmouse "$@"
+DOOM_MOUSE_FD=$([ -e /dev/fd/3 ] && echo 3 || echo -1) DOOM_HOST_DISPLAY=$host LD_PRELOAD=$lib.so DISPLAY=:2 ${DOOM_BIN:-./linux/linuxxdoom} -grabmouse "${args[@]}"

@@ -27,6 +27,8 @@
 static const char
     rcsid[] = "$Id: m_misc.c,v 1.6 1997/02/03 22:45:10 b1 Exp $";
 
+// Julio-Rats: sem isso o fstat falha em pastas do Windows (inode de 64 bits)
+#define _FILE_OFFSET_BITS 64
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <fcntl.h>

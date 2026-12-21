@@ -24,11 +24,12 @@ int fluid_synth_cc(void *synth, int chan, int control, int value);
 int fluid_synth_pitch_bend(void *synth, int chan, int value);
 int fluid_synth_program_change(void *synth, int chan, int program);
 void fluid_synth_set_gain(void *synth, float gain);
-int fluid_synth_write_s16(void *synth, int len, void *left, int loff, int lincr,
-                          void *right, int roff, int rincr);
+int fluid_synth_write_float(void *synth, int len, void *left, int loff, int lincr,
+                            void *right, int roff, int rincr);
 
 #define TICK 315     // amostras por tique: 44100 Hz / 140 tiques
-#define MAXGAIN 0.35 // ganho com o volume no maximo, sem estourar
+#define MAXGAIN 0.7  // ganho com o volume no maximo
+#define KNEE 0.8f    // acima disto, os picos sao arredondados (ver limit)
 
 static void *synth;
 static int out; // pipe para o pacat
@@ -268,11 +269,23 @@ static int open_synth(void)
     return 1;
 }
 
+// Com este ganho, os picos de algumas musicas passam do limite. Cortados, eles
+// chiam: aqui a subida fica cada vez mais suave e nunca chega a 1.
+static short limit(float v)
+{
+    float a = v < 0 ? -v : v;
+
+    if (a > KNEE)
+        a = KNEE + (1 - KNEE) * (a - KNEE) / (a - KNEE + 1 - KNEE);
+    return (v < 0 ? -a : a) * 32767;
+}
+
 int main(void)
 {
     struct pollfd in = {0, POLLIN, 0};
+    float mix[TICK * 2];
     short sound[TICK * 2];
-    int fd, n;
+    int fd, n, i;
 
     for (fd = 3; fd < 16; fd++)
         close(fd);
@@ -298,7 +311,9 @@ int main(void)
                 left -= n;
             }
         }
-        fluid_synth_write_s16(synth, n, sound, 0, 2, sound, 1, 2);
+        fluid_synth_write_float(synth, n, mix, 0, 2, mix, 1, 2);
+        for (i = 0; i < n * 2; i++)
+            sound[i] = limit(mix[i]);
         // o pipe cheio segura o programa no ritmo do audio
         if (write(out, sound, n * 4) != n * 4)
         {

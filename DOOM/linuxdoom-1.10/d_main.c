@@ -311,6 +311,8 @@ void D_Display(void)
         {
             nowtime = I_GetTime();
             tics = nowtime - wipestart;
+            if (!tics)
+                usleep(1000); // Julio-Rats: descansa, em vez de ocupar um nucleo
         } while (!tics);
         wipestart = nowtime;
         done = wipe_ScreenWipe(wipe_Melt, 0, 0, SCREENWIDTH, SCREENHEIGHT, tics);

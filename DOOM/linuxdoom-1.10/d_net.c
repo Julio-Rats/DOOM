@@ -24,6 +24,8 @@
 
 static const char rcsid[] = "$Id: d_net.c,v 1.3 1997/02/03 22:01:47 b1 Exp $";
 
+#include <unistd.h> // Julio-Rats: usleep
+
 #include "m_menu.h"
 #include "i_system.h"
 #include "i_video.h"
@@ -706,6 +708,10 @@ void TryRunTics(void)
             M_Ticker();
             return;
         }
+
+        // Julio-Rats: descansa 1 ms. Sem isto, a espera ocupa um nucleo inteiro
+        if (lowtic < gametic / ticdup + counts)
+            usleep(1000);
     }
 
     // run the count * ticdup dics

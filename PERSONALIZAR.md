@@ -205,6 +205,7 @@ Não têm ajuste, mas mudam o comportamento de 1997:
 | `idclev` com fase que não existe | não fazia nada ou podia fechar o jogo | "IMPOSSIBLE SELECTION" | `st_stuff.c` |
 | `idmus` com número errado | fechava o jogo | "IMPOSSIBLE SELECTION" | `st_stuff.c` |
 | Jogador no canto exato de uma parede | podia fechar o jogo | funciona | `r_main.c` |
+| Uso do processador | ocupava um núcleo inteiro, mesmo parado | descansa entre um quadro e outro (perto de 14% de um núcleo) | `d_net.c`, `d_main.c` |
 | Aviso "16bit and not pre-cached" | aparecia ao tocar os efeitos | não aparece | `s_sound.c` |
 | Limites da visão 3D | 256 paredes, 128 planos | 512 e 256 | `r_defs.h`, `r_plane.c` |
 

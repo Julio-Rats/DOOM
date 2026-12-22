@@ -201,6 +201,8 @@ Não têm ajuste, mas mudam o comportamento de 1997:
 |---|---|---|---|
 | Carregar save | fechava com "Couldn't read file" | carrega | `m_misc.c`, `w_wad.c` |
 | F1 no Ultimate Doom | mostrava os créditos | mostra a ajuda | `m_menu.c` |
+| `idclev` no Doom 2 | não fazia nada | troca de fase (`idclev01` a `idclev32`) | `st_stuff.c` |
+| `idclev` com fase que não existe | não fazia nada ou podia fechar o jogo | "IMPOSSIBLE SELECTION" | `st_stuff.c` |
 | `idmus` com número errado | fechava o jogo | "IMPOSSIBLE SELECTION" | `st_stuff.c` |
 | Jogador no canto exato de uma parede | podia fechar o jogo | funciona | `r_main.c` |
 | Aviso "16bit and not pre-cached" | aparecia ao tocar os efeitos | não aparece | `s_sound.c` |

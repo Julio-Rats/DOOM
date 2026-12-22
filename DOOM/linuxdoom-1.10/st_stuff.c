@@ -499,6 +499,20 @@ static boolean ST_HasMusic(int musnum)
     return W_CheckNumForName(name) >= 0;
 }
 
+// Julio-Rats: o WAD tem a fase digitada no idclev? Sem ela, o jogo fecha
+static boolean ST_HasMap(char *digits)
+{
+    char name[9];
+
+    if (digits[0] < '0' || digits[0] > '9' || digits[1] < '0' || digits[1] > '9')
+        return false;
+    if (gamemode == commercial)
+        sprintf(name, "MAP%c%c", digits[0], digits[1]);
+    else
+        sprintf(name, "E%cM%c", digits[0], digits[1]);
+    return W_CheckNumForName(name) >= 0;
+}
+
 // Respond to keyboard input events,
 //  intercept cheats.
 boolean
@@ -669,9 +683,16 @@ ST_Responder(event_t *ev)
 
             cht_GetParam(&cheat_clev, buf);
 
+            // Julio-Rats: avisa, em vez de fechar o jogo
+            if (!ST_HasMap(buf))
+            {
+                plyr->message = STSTR_NOMUS;
+                return false;
+            }
+
             if (gamemode == commercial)
             {
-                epsd = 0;
+                epsd = 1; // Julio-Rats: era 0, recusado logo abaixo
                 map = (buf[0] - '0') * 10 + buf[1] - '0';
             }
             else

@@ -365,6 +365,14 @@ void grabdata(int c,
     if (snd_verbose)
         fprintf(stderr, "loading from [%s]\n", name);
 
+    // Julio-Rats: WADs e nomes de sons dos mods, um por linha (ver I_ShareSounds)
+    if ((name = getenv("DOOM_SFX_WADS")))
+        for (name = strtok(strdup(name), "\n"); name; name = strtok(NULL, "\n"))
+            openwad(name);
+    if ((name = getenv("DOOM_SFX_NAMES")))
+        for (i = 1, name = strtok(strdup(name), "\n"); name && i < NUMSFX; i++, name = strtok(NULL, "\n"))
+            S_sfx[i].name = name;
+
     for (i = 1; i < NUMSFX; i++)
     {
         if (!S_sfx[i].link)

@@ -121,58 +121,71 @@ void strupr(char *s)
         *s++ = toupper(*s);
 }
 
+// Julio-Rats: era fstat, que falha em 32 bits com arquivos do disco do Windows
 int filelength(int handle)
 {
-    struct stat fileinfo;
-
-    if (fstat(handle, &fileinfo) == -1)
-        fprintf(stderr, "Error fstating\n");
-
-    return fileinfo.st_size;
+    return lseek(handle, 0, SEEK_END);
 }
 
+// Julio-Rats: pode ser chamada de novo, para os WADs de mods. Os lumps deles entram
+// no fim da lista. So o primeiro WAD, o do jogo, e obrigatorio
 void openwad(char *wadname)
 {
 
     int wadfile;
-    int tableoffset;
-    int tablelength;
+    int count;
     int tablefilelength;
     int i;
     wadinfo_t header;
     filelump_t *filetable;
+    lumpinfo_t *lump;
 
     // open and read the wadfile header
     wadfile = open(wadname, O_RDONLY);
 
     if (wadfile < 0)
-        derror("Could not open wadfile");
+    {
+        if (!numlumps)
+            derror("Could not open wadfile");
+        return;
+    }
 
-    read(wadfile, &header, sizeof header);
+    if (read(wadfile, &header, sizeof header) != sizeof header ||
+        (strncmp(header.identification, "IWAD", 4) &&
+         (!numlumps || strncmp(header.identification, "PWAD", 4))))
+    {
+        if (!numlumps)
+            derror("wadfile has weirdo header");
+        close(wadfile);
+        return;
+    }
 
-    if (strncmp(header.identification, "IWAD", 4))
-        derror("wadfile has weirdo header");
-
-    numlumps = LONG(header.numlumps);
-    tableoffset = LONG(header.infotableofs);
-    tablelength = numlumps * sizeof(lumpinfo_t);
-    tablefilelength = numlumps * sizeof(filelump_t);
-    lumpinfo = (lumpinfo_t *)malloc(tablelength);
-    filetable = (filelump_t *)((char *)lumpinfo + tablelength - tablefilelength);
+    count = LONG(header.numlumps);
+    if (count <= 0 || count > filelength(wadfile) / (int)sizeof(filelump_t))
+    {
+        close(wadfile);
+        return;
+    }
+    tablefilelength = count * sizeof(filelump_t);
+    lumpinfo = (lumpinfo_t *)realloc(lumpinfo, (numlumps + count) * sizeof(lumpinfo_t));
+    filetable = (filelump_t *)calloc(count, sizeof(filelump_t));
 
     // get the lumpinfo table
-    lseek(wadfile, tableoffset, SEEK_SET);
+    lseek(wadfile, LONG(header.infotableofs), SEEK_SET);
     read(wadfile, filetable, tablefilelength);
 
-    // process the table to make the endianness right and shift it down
-    for (i = 0; i < numlumps; i++)
+    // process the table to make the endianness right
+    for (i = 0; i < count; i++)
     {
-        strncpy(lumpinfo[i].name, filetable[i].name, 8);
-        lumpinfo[i].handle = wadfile;
-        lumpinfo[i].filepos = LONG(filetable[i].filepos);
-        lumpinfo[i].size = LONG(filetable[i].size);
+        lump = &lumpinfo[numlumps + i];
+        memcpy(lump->name, filetable[i].name, 8);
+        lump->handle = wadfile;
+        lump->filepos = LONG(filetable[i].filepos);
+        lump->size = LONG(filetable[i].size);
         // fprintf(stderr, "lump [%.8s] exists\n", lumpinfo[i].name);
     }
+    numlumps += count;
+    free(filetable);
 }
 
 void *
@@ -183,13 +196,15 @@ loadlump(char *lumpname,
     int i;
     void *lump;
 
-    for (i = 0; i < numlumps; i++)
+    // Julio-Rats: de tras para frente, para valer o do mod
+    for (i = numlumps - 1; i >= 0; i--)
     {
         if (!strncasecmp(lumpinfo[i].name, lumpname, 8))
             break;
     }
 
-    if (i == numlumps)
+    *size = 0;
+    if (i < 0 || lumpinfo[i].size <= 0 || lumpinfo[i].size > filelength(lumpinfo[i].handle))
     {
         // fprintf(stderr,
         //   "Could not find lumpname [%s]\n", lumpname);
@@ -197,13 +212,46 @@ loadlump(char *lumpname,
     }
     else
     {
-        lump = (void *)malloc(lumpinfo[i].size);
+        lump = (void *)calloc(lumpinfo[i].size, 1);
         lseek(lumpinfo[i].handle, lumpinfo[i].filepos, SEEK_SET);
         read(lumpinfo[i].handle, lump, lumpinfo[i].size);
         *size = lumpinfo[i].size;
     }
 
     return lump;
+}
+
+// Julio-Rats: o mixer so toca em 11025 Hz. Converte os sons gravados em outra
+// velocidade, senao eles saem lentos ou rapidos demais. Devolve o tamanho novo
+#define MIXRATE 11025
+
+static int resample(unsigned char **sfx, int size)
+{
+    unsigned char *in = *sfx + 8, *out;
+    int rate = (*sfx)[2] | (*sfx)[3] << 8;
+    int count = size - 8;
+    int newcount, i, from, to, k, sum;
+
+    if (rate == MIXRATE || rate < 2000)
+        return size;
+
+    newcount = (long long)count * MIXRATE / rate;
+    out = malloc(newcount + 8);
+    memcpy(out, *sfx, 8);
+    for (i = 0; i < newcount; i++)
+    {
+        // media das amostras que cabem nesta
+        from = (long long)i * rate / MIXRATE;
+        to = (long long)(i + 1) * rate / MIXRATE;
+        if (to <= from)
+            to = from + 1;
+        for (sum = 0, k = from; k < to; k++)
+            sum += in[k < count ? k : count - 1];
+        out[8 + i] = sum / (to - from);
+    }
+    free(*sfx);
+    *sfx = out;
+    return newcount + 8;
 }
 
 void *
@@ -222,8 +270,20 @@ getsfx(char *sfxname,
 
     sfx = (unsigned char *)loadlump(name, &size);
 
+    // Julio-Rats: som que o WAD nao tem fica em silencio (o tamanho era lixo)
+    if (!sfx || size <= 8)
+    {
+        free(sfx);
+        sfx = calloc(8, 1);
+        size = 8;
+    }
+    else
+        size = resample(&sfx, size);
+
     // pad the sound effect out to the mixing buffer size
     paddedsize = ((size - 8 + (SAMPLECOUNT - 1)) / SAMPLECOUNT) * SAMPLECOUNT;
+    if (!paddedsize)
+        paddedsize = SAMPLECOUNT;
     paddedsfx = (unsigned char *)realloc(sfx, paddedsize + 8);
     for (i = size; i < paddedsize + 8; i++)
         paddedsfx[i] = 128;

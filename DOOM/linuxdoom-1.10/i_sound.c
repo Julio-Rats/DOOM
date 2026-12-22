@@ -58,6 +58,7 @@ static const char
 #include "w_wad.h"
 
 #include "doomdef.h"
+#include "d_main.h" // Julio-Rats: wadfiles
 
 // UNIX hack, to be removed.
 #ifdef SNDSERV
@@ -685,6 +686,34 @@ void I_ShutdownSound(void)
     return;
 }
 
+//
+// Julio-Rats: o sndserver so lia o WAD principal. Conta para ele quais sao os WADs
+// do -file e os nomes dos sons, que o .deh pode trocar. Vai pelo ambiente, um por
+// linha, porque os caminhos podem ter espacos.
+//
+static void I_ShareSounds(void)
+{
+    char *list, *p;
+    int i, size = 1;
+
+    for (i = 1; wadfiles[i]; i++)
+        size += strlen(wadfiles[i]) + 1;
+    p = list = malloc(size);
+    *p = 0;
+    for (i = 1; wadfiles[i]; i++)
+        p += sprintf(p, "%s\n", wadfiles[i]);
+    setenv("DOOM_SFX_WADS", list, 1);
+    free(list);
+
+    for (size = i = 1; i < NUMSFX; i++)
+        size += strlen(S_sfx[i].name) + 1;
+    p = list = malloc(size);
+    for (i = 1; i < NUMSFX; i++)
+        p += sprintf(p, "%s\n", S_sfx[i].name);
+    setenv("DOOM_SFX_NAMES", list, 1);
+    free(list);
+}
+
 void I_InitSound()
 {
 #ifdef SNDSERV
@@ -701,6 +730,7 @@ void I_InitSound()
     if (!access(buffer, X_OK))
     {
         strcat(buffer, " -quiet");
+        I_ShareSounds(); // Julio-Rats: sons dos mods
         sndserver = popen(buffer, "w");
     }
     else

@@ -725,23 +725,28 @@ extern int screenblocks;
 
 void R_Init(void)
 {
+    // Julio-Rats: primeiro a barra inteira, so com pontos, e os nomes no fim.
+    // Antes os nomes saiam no meio e cortavam a barra
     R_InitData();
-    printf("\nR_InitData");
+    printf(".");
     R_InitPointToAngle();
-    printf("\nR_InitPointToAngle");
+    printf(".");
     R_InitTables();
     // viewwidth / viewheight / detailLevel are set by the defaults
-    printf("\nR_InitTables");
 
     R_SetViewSize(screenblocks, detailLevel);
     R_InitPlanes();
-    printf("\nR_InitPlanes");
+    printf(".");
     R_InitLightTables();
-    printf("\nR_InitLightTables");
+    printf(".");
     R_InitSkyMap();
-    printf("\nR_InitSkyMap");
+    printf(".");
     R_InitTranslationTables();
-    printf("\nR_InitTranslationsTables");
+    printf(".");
+
+    printf("\nInitTextures\nInitFlats\nInitSprites\nInitColormaps");
+    printf("\nR_InitData\nR_InitPointToAngle\nR_InitTables\nR_InitPlanes");
+    printf("\nR_InitLightTables\nR_InitSkyMap\nR_InitTranslationsTables");
 
     framecount = 0;
 }

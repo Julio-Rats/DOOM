@@ -616,14 +616,14 @@ void R_InitColormaps(void)
 //
 void R_InitData(void)
 {
+    // Julio-Rats: aqui so os pontos da barra; os nomes saem no fim do R_Init
     R_InitTextures();
-    printf("\nInitTextures");
+    printf(".");
     R_InitFlats();
-    printf("\nInitFlats");
+    printf(".");
     R_InitSpriteLumps();
-    printf("\nInitSprites");
+    printf(".");
     R_InitColormaps();
-    printf("\nInitColormaps");
 }
 
 //

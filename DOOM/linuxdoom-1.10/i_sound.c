@@ -869,13 +869,15 @@ void I_UnRegisterSong(int handle)
     handle = 0;
 }
 
-int I_RegisterSong(void *data)
+int I_RegisterSong(void *data, int size)
 {
-    // Julio-Rats: manda a musica inteira. O tamanho vem do cabecalho do MUS.
-    if (musserver && !memcmp(data, "MUS\x1a", 4))
+    // Julio-Rats: manda a musica inteira, em MUS (do jogo) ou MIDI (de mods). Com
+    // outro formato manda uma vazia, para nao continuar a anterior.
+    if (musserver)
     {
-        unsigned short *header = data;
-        int size = header[2] + header[3];
+        if (size < 16 || size > 1 << 20 ||
+            (memcmp(data, "MUS\x1a", 4) && memcmp(data, "MThd", 4)))
+            size = 0;
 
         fprintf(musserver, "m");
         fwrite(&size, sizeof(size), 1, musserver);

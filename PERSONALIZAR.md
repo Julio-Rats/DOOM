@@ -107,6 +107,7 @@ jogar.bat -iwad .\wads\doom2.wad -file .\wads\mod.wad -deh .\wads\mod.deh
 - **No terminal:** aparece quantas mudanças foram aplicadas e a linha de cada problema.
 - **O que aceita:** o formato clássico (`Thing`, `Frame`, `Pointer`, `Sound`, `Ammo`, `Weapon`, `Misc`,
   `Cheat` e `Text`). Extensões de outros jogos (BEX, MBF21, DSDHacked) são avisadas e puladas.
+- **Músicas:** o `musica_wsl.c` toca os dois formatos que os mods usam, MUS e MIDI.
 - **Efeitos sonoros:** os do mod ainda não tocam. O `sndserv` só lê o WAD principal.
 - **Saves:** abra o save com o mesmo mod em que ele foi feito.
 - **Onde fica:** `d_deh.c`. O arquivo é lido uma vez, na abertura, e os valores vão direto para as

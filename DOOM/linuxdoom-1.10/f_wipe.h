@@ -54,6 +54,9 @@ int wipe_ScreenWipe(int wipeno,
                     int height,
                     int ticks);
 
+// Julio-Rats: mostra o derretimento em 640x400. dest ja tem o screens[0] ampliado
+void wipe_DrawHires(byte *dest, int pitch);
+
 #endif
 //-----------------------------------------------------------------------------
 //

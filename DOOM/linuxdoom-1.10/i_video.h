@@ -46,6 +46,9 @@ void I_WaitVBL(int count);
 
 void I_ReadScreen(byte *scr);
 
+// Julio-Rats: copia o ultimo quadro mostrado, se ele for de 640x400
+boolean I_ReadHiresFrame(byte *scr);
+
 void I_BeginRead(void);
 void I_EndRead(void);
 

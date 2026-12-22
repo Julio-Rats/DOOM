@@ -27,6 +27,7 @@ static const char rcsid[] = "$Id: f_wipe.c,v 1.2 1997/02/03 22:45:09 b1 Exp $";
 #include "i_video.h"
 #include "v_video.h"
 #include "m_random.h"
+#include "r_local.h" // Julio-Rats: R_DrawHiresView
 
 #include "doomdef.h"
 
@@ -42,6 +43,12 @@ static boolean go = 0;
 static byte *wipe_scr_start;
 static byte *wipe_scr_end;
 static byte *wipe_scr;
+
+// Julio-Rats: as duas telas em 640x400, ver wipe_DrawHires
+#define HIRESWIDTH (SCREENWIDTH * 2)
+static byte hires_start[HIRESWIDTH * SCREENHEIGHT * 2];
+static byte hires_end[HIRESWIDTH * SCREENHEIGHT * 2];
+static boolean hireswipe;
 
 void wipe_shittyColMajorXform(short *array,
                               int width,
@@ -212,7 +219,47 @@ int wipe_exitMelt(int width,
                   int ticks)
 {
     Z_Free(y);
+    y = NULL; // Julio-Rats: acabou, ver wipe_DrawHires
     return 0;
+}
+
+//
+// Julio-Rats: derretimento em 640x400
+// O efeito original continua em 320x200, no screens[0]. Aqui cada pixel dele vira
+//  os 4 da tela de onde ele veio. Onde o screens[0] esta diferente, o menu foi
+//  desenhado por cima, e fica como esta.
+//
+void wipe_DrawHires(byte *dest, int pitch)
+{
+    int col, row, top, from;
+    byte *low, *src, *out;
+
+    if (!hireswipe)
+        return;
+
+    for (col = 0; col < SCREENWIDTH; col++)
+    {
+        // ate onde a tela nova ja apareceu. As colunas andam em pares
+        top = !y ? SCREENHEIGHT : y[col / 2] < 0 ? 0 : y[col / 2];
+
+        for (row = 0; row < SCREENHEIGHT; row++)
+        {
+            from = row < top ? row : row - top;
+            low = row < top ? wipe_scr_end : wipe_scr_start; // por colunas, ver wipe_initMelt
+            if (screens[0][row * SCREENWIDTH + col] != low[(col / 2 * SCREENHEIGHT + from) * 2 + col % 2])
+                continue;
+
+            src = (row < top ? hires_end : hires_start) + (from * HIRESWIDTH + col) * 2;
+            out = dest + (row * pitch + col) * 2;
+            out[0] = src[0];
+            out[1] = src[1];
+            out[pitch] = src[HIRESWIDTH];
+            out[pitch + 1] = src[HIRESWIDTH + 1];
+        }
+    }
+
+    if (!y)
+        hireswipe = false; // foi o ultimo quadro
 }
 
 int wipe_StartScreen(int x,
@@ -222,6 +269,23 @@ int wipe_StartScreen(int x,
 {
     wipe_scr_start = screens[2];
     I_ReadScreen(wipe_scr_start);
+
+    // Julio-Rats: a tela antiga em 640x400 e o ultimo quadro mostrado. Se ele nao
+    // bate com o screens[0] (na abertura ainda nao houve quadro), vale o screens[0]
+    hireswipe = I_ReadHiresFrame(hires_start);
+    if (hireswipe)
+    {
+        int i;
+        byte *out;
+
+        for (i = 0; i < SCREENWIDTH * SCREENHEIGHT; i++)
+        {
+            out = hires_start + (i / SCREENWIDTH * HIRESWIDTH + i % SCREENWIDTH) * 2;
+            if (out[0] != wipe_scr_start[i])
+                out[0] = out[1] = out[HIRESWIDTH] = out[HIRESWIDTH + 1] = wipe_scr_start[i];
+        }
+    }
+
     return 0;
 }
 
@@ -232,6 +296,17 @@ int wipe_EndScreen(int x,
 {
     wipe_scr_end = screens[3];
     I_ReadScreen(wipe_scr_end);
+
+    // Julio-Rats: a tela nova em 640x400
+    if (hireswipe)
+    {
+        int i;
+
+        for (i = 0; i < HIRESWIDTH * SCREENHEIGHT * 2; i++)
+            hires_end[i] = wipe_scr_end[i / HIRESWIDTH / 2 * SCREENWIDTH + i % HIRESWIDTH / 2];
+        R_DrawHiresView(hires_end, HIRESWIDTH);
+    }
+
     V_DrawBlock(x, y, 0, width, height, wipe_scr_start); // restore start scr.
     return 0;
 }

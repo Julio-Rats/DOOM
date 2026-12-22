@@ -57,6 +57,7 @@ int XShmGetEventBase(Display *dpy); // problems with g++?
 
 #include "doomdef.h"
 #include "r_local.h" // Julio-Rats: R_DrawHiresView
+#include "f_wipe.h"  // Julio-Rats: wipe_DrawHires
 
 #define POINTER_WARP_COUNTDOWN 1
 
@@ -449,6 +450,7 @@ void I_FinishUpdate(void)
         }
 
         R_DrawHiresView((byte *)image->data, X_width); // Julio-Rats
+        wipe_DrawHires((byte *)image->data, X_width);  // Julio-Rats
     }
     else if (multiply == 3)
     {
@@ -549,6 +551,15 @@ void I_FinishUpdate(void)
 void I_ReadScreen(byte *scr)
 {
     memcpy(scr, screens[0], SCREENWIDTH * SCREENHEIGHT);
+}
+
+// Julio-Rats: ver i_video.h
+boolean I_ReadHiresFrame(byte *scr)
+{
+    if (multiply != 2)
+        return false;
+    memcpy(scr, image->data, X_width * X_height);
+    return true;
 }
 
 //

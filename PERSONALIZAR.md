@@ -32,7 +32,7 @@ grep -rn Julio-Rats DOOM
 | Volume dos efeitos | `GAIN 8` | `som_wsl.c` |
 | Velocidade do mouse | `40` (%) | `DOOM_MOUSE_SENS`, no `jogar.sh` |
 | Tamanho inicial da janela | `960x600` | linha do `Xephyr`, no `jogar.sh` |
-| Pasta padrão dos WADs | `/mnt/c/DOOM - so nas ferias` | `padrao=`, no `jogar.sh` |
+| Pasta dos WADs | esta pasta | `DOOMWADDIR`, se você definir |
 | Teclas, volumes, tamanho da tela | | `~/.doomrc` |
 
 ## Imagem
@@ -179,6 +179,7 @@ Outras opções úteis:
 | `screenblocks` | tamanho da visão, de 3 a 11 (11 é tela cheia, sem a barra) |
 | `detaillevel` | 0 é alto, 1 é baixo |
 | `usegamma` | brilho, de 0 a 4 (F11) |
+| `mb_used` | memória do jogo, em MB. O padrão é 8 (era 2, muda no `m_misc.c`). Mods grandes podem pedir 16 ou 32 |
 
 Para voltar tudo ao padrão, apague o arquivo: o jogo cria outro.
 
@@ -187,7 +188,8 @@ Para voltar tudo ao padrão, apague o arquivo: o jogo cria outro.
 - `-iwad` escolhe o WAD pelo nome ou pelo caminho: `jogar.bat -iwad doomu`.
 - Sem ele, o jogo abre o primeiro que achar nesta ordem: `doom2f`, `doom2`, `plutonia`, `tnt`,
   `doomu`, `doom`, `doom1`. A ordem é do código original (`d_main.c`).
-- A pasta padrão é a linha `padrao=`, no `jogar.sh`. `DOOMWADDIR` troca a pasta só naquela vez.
+- Os WADs ficam nesta pasta, junto do `jogar.bat`. Se o `DOOMWADDIR` estiver definido, no Windows
+  ou no Linux, vale a pasta dele. O script não cria nem altera essa variável no seu sistema.
 - `-file` abre mods. Arquivos `.deh` não funcionam: o código original não lê.
 - As outras opções vão direto para o jogo: `-warp`, `-skill`, `-nomonsters`, `-fast`, `-respawn`.
 

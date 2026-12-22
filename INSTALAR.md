@@ -41,7 +41,11 @@ for c in gcc make Xephyr pactl fluidsynth; do command -v $c || echo "falta: $c";
 As fases, imagens e sons ficam no WAD, que não vem com o código. Serve qualquer um destes, com o nome em minúsculas:
 `doom1.wad`, `doom.wad`, `doomu.wad`, `doom2.wad`, `doom2f.wad`, `plutonia.wad`, `tnt.wad`.
 
-A pasta padrão é `C:\DOOM - so nas ferias`. Para usar outra:
+Coloque o WAD nesta pasta, junto do `jogar.bat` e do `jogar.sh`. Se a variável `DOOMWADDIR` já
+estiver definida, no Windows ou no Linux, vale a pasta dela. O script não cria nem altera essa
+variável no seu sistema.
+
+Para usar outra pasta só uma vez:
 
 ```bash
 DOOMWADDIR=/pasta/do/wad ./jogar.sh
@@ -54,7 +58,7 @@ DOOMWADDIR=/pasta/do/wad ./jogar.sh
 
 O script compila o que faltar. Para começar direto em uma fase: `./jogar.sh -warp 1 -skill 4`.
 
-Para escolher o WAD, use `-iwad` com o nome (na pasta padrão) ou o caminho dele. O `DOOMWADDIR` é ignorado:
+Para escolher o WAD, use `-iwad` com o caminho dele ou só o nome, se ele estiver na pasta dos WADs:
 
 ```
 jogar.bat -iwad doomu
@@ -74,7 +78,7 @@ O mesmo `jogar.sh` funciona, com os mesmos pacotes. O modo é escolhido sozinho:
 | Efeitos sonoros | `som_win.cs`, direto no Windows | `pacat` (PulseAudio ou PipeWire) |
 | Música | `fluidsynth`, pelo áudio do WSL | `fluidsynth`, pelo `pacat` |
 
-No Linux sem WSL, indique a pasta do WAD: `DOOMWADDIR=/pasta/do/wad ./jogar.sh`.
+O WAD também fica nesta pasta, ou na do `DOOMWADDIR`.
 O mouse fica preso na janela do jogo. Trocar de janela solta; voltar prende de novo.
 Para forçar o modo do mouse: `DOOM_MOUSE_MODE=wsl` ou `DOOM_MOUSE_MODE=linux`.
 

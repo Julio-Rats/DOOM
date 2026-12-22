@@ -2,12 +2,12 @@
 # Abre o DOOM original no WSL. Uso: ./jogar.sh [opcoes do doom], ex.: ./jogar.sh -warp 1 -skill 4
 # Para escolher o WAD: ./jogar.sh -iwad doomu  ou  ./jogar.sh -iwad /pasta/doomu.wad
 # Para abrir em tela cheia: ./jogar.sh -fullscreen
-padrao="/mnt/c/DOOM - so nas ferias"
-wads="${DOOMWADDIR:-$padrao}"
+# WADs: na pasta do DOOMWADDIR, se ele estiver definido, ou aqui, junto do jogar.sh
+raiz=$(realpath "$(dirname "$0")")
 nomes="doom2f doom2 plutonia tnt doomu doom doom1" # os unicos que o jogo reconhece
 
-# -iwad: usa so este WAD e ignora o DOOMWADDIR. O jogo nao conhece a opcao, entao
-# ela sai da lista; o resto vai para o jogo
+# -iwad: usa so este WAD, pelo caminho ou pelo nome na pasta dos WADs. O jogo nao
+# conhece a opcao, entao ela sai da lista; o resto vai para o jogo
 iwad=
 args=()
 
@@ -18,6 +18,9 @@ caminho() {
         *) printf '%s\n' "${1//\\//}" ;;
     esac
 }
+
+wads=$raiz
+[ -n "$DOOMWADDIR" ] && wads=$(realpath -m "$(caminho "$DOOMWADDIR")")
 
 while [ $# -gt 0 ]; do
     if [ "$1" = -iwad ]; then
@@ -39,7 +42,7 @@ while [ $# -gt 0 ]; do
 done
 if [ -n "$iwad" ]; then
     achou=
-    for wad in "$iwad" "$iwad.wad" "$padrao/$iwad" "$padrao/$iwad.wad"; do
+    for wad in "$iwad" "$iwad.wad" "$wads/$iwad" "$wads/$iwad.wad"; do
         [ -f "$wad" ] && { achou=$(realpath "$wad"); break; }
     done
     [ -n "$achou" ] || { echo "WAD nao encontrado: $iwad"; exit 1; }
@@ -53,7 +56,7 @@ fi
 # (o menu do jogo ajusta em cima deste valor)
 export DOOM_MOUSE_SENS="${DOOM_MOUSE_SENS:-40}"
 
-cd "$(dirname "$0")/DOOM/linuxdoom-1.10" || exit 1
+cd "$raiz/DOOM/linuxdoom-1.10" || exit 1
 
 # Compila o que faltar (LD_PRELOAD nao aceita espacos: use caminho relativo)
 make >/dev/null 2>&1 || { echo "Erro ao compilar: rode 'make' em $PWD"; exit 1; }
@@ -61,19 +64,20 @@ lib=../../wsl
 [ $lib.so -nt $lib.c ] || gcc -m32 -shared -fPIC -Wall $lib.c -o $lib.so -lXext -lX11 -ldl || exit 1
 
 # O jogo le os WADs e o servidor de som da mesma pasta, que nao pode ter espacos
-# no caminho: usa uma pasta de atalhos
-export DOOMWADDIR="${XDG_CACHE_HOME:-$HOME/.cache}/doom-wsl"
-mkdir -p "$DOOMWADDIR"
-rm -f "$DOOMWADDIR"/*.wad "$DOOMWADDIR"/{snd,mus}server
+# no caminho: usa uma pasta de atalhos. So o processo do jogo recebe esta pasta no
+# DOOMWADDIR (ultima linha); o DOOMWADDIR de quem chamou nao muda
+atalhos="${XDG_CACHE_HOME:-$HOME/.cache}/doom-wsl"
+mkdir -p "$atalhos"
+rm -f "$atalhos"/*.wad "$atalhos"/{snd,mus}server
 if [ -n "$iwad" ]; then
-    ln -s "$achou" "$DOOMWADDIR/$nome.wad"
+    ln -s "$achou" "$atalhos/$nome.wad"
 else
     for wad in $nomes; do
-        [ -f "$wads/$wad.wad" ] && ln -s "$(realpath "$wads/$wad.wad")" "$DOOMWADDIR/$wad.wad"
+        [ -f "$wads/$wad.wad" ] && ln -s "$(realpath "$wads/$wad.wad")" "$atalhos/$wad.wad"
     done
 fi
-ls "$DOOMWADDIR"/*.wad >/dev/null 2>&1 ||
-    { echo "Nenhum WAD em '$wads': use DOOMWADDIR=/pasta/do/wad ./jogar.sh"; exit 1; }
+ls "$atalhos"/*.wad >/dev/null 2>&1 ||
+    { echo "Nenhum WAD em '$wads': coloque o WAD nessa pasta, defina o DOOMWADDIR ou use -iwad"; exit 1; }
 
 # Som: servidor original (sndserv) com a saida no PulseAudio. So liga se o audio
 # responder, porque o jogo fecha se o servidor de som cair.
@@ -82,14 +86,14 @@ if ! pactl info >/dev/null 2>&1; then
     echo "Sem som: instale com 'sudo apt install pulseaudio-utils' ou verifique o audio"
 elif mkdir -p $server && make -C ../sndserv \
         CFLAGS="-O -w -m32 -std=gnu89 -include errno.h -DNORMALUNIX -DLINUX" >/dev/null 2>&1 &&
-    { [ "$DOOMWADDIR/som.so" -nt ../../som_wsl.c ] ||
-      gcc -m32 -shared -fPIC -Wall ../../som_wsl.c -o "$DOOMWADDIR/som.so" -ldl; }; then
-    cat > "$DOOMWADDIR/sndserver" <<FIM
+    { [ "$atalhos/som.so" -nt ../../som_wsl.c ] ||
+      gcc -m32 -shared -fPIC -Wall ../../som_wsl.c -o "$atalhos/som.so" -ldl; }; then
+    cat > "$atalhos/sndserver" <<FIM
 #!/bin/sh
 exec 3<&-
-LD_PRELOAD="$DOOMWADDIR/som.so" exec "$(realpath $server)/sndserver" "\$@"
+LD_PRELOAD="$atalhos/som.so" exec "$(realpath $server)/sndserver" "\$@"
 FIM
-    chmod +x "$DOOMWADDIR/sndserver"
+    chmod +x "$atalhos/sndserver"
     # No WSL, os efeitos vao direto para o Windows (som_win.cs), sem o atraso do
     # audio do WSL. Sem o powershell.exe, saem pelo pacat.
     command -v powershell.exe >/dev/null && export DOOM_SOM_WIN="$(wslpath -w ../../som_win.cs)"
@@ -105,7 +109,7 @@ export DOOM_SF2
 if ! command -v fluidsynth >/dev/null || [ -z "$DOOM_SF2" ]; then
     echo "Sem musica: instale com 'sudo apt install --no-install-recommends fluidsynth timgm6mb-soundfont'"
 elif pactl info >/dev/null 2>&1; then
-    gcc -O2 -Wall ../../musica_wsl.c -o "$DOOMWADDIR/musserver" -l:libfluidsynth.so.3 || echo "Sem musica: erro ao compilar"
+    gcc -O2 -Wall ../../musica_wsl.c -o "$atalhos/musserver" -l:libfluidsynth.so.3 || echo "Sem musica: erro ao compilar"
 fi
 
 # Prende o mouse na janela, pelo Windows (trocar de janela solta, voltar prende)
@@ -119,4 +123,4 @@ xephyr=$!
 trap 'kill $xephyr 2>/dev/null' EXIT
 for _ in $(seq 100); do grep -q 'X11-unix/X2$' /proc/net/unix && break; sleep 0.1; done
 
-DOOM_MOUSE_FD=$([ -e /dev/fd/3 ] && echo 3 || echo -1) DOOM_HOST_DISPLAY=$host LD_PRELOAD=$lib.so DISPLAY=:2 ${DOOM_BIN:-./linux/linuxxdoom} -grabmouse "${args[@]}"
+DOOMWADDIR=$atalhos DOOM_MOUSE_FD=$([ -e /dev/fd/3 ] && echo 3 || echo -1) DOOM_HOST_DISPLAY=$host LD_PRELOAD=$lib.so DISPLAY=:2 ${DOOM_BIN:-./linux/linuxxdoom} -grabmouse "${args[@]}"

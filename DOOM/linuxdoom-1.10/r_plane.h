@@ -36,7 +36,7 @@ typedef void (*planefunction_t)(int top, int bottom);
 extern planefunction_t floorfunc;
 extern planefunction_t ceilingfunc_t;
 
-extern short floorclip[MAXVIEWWIDTH];
+extern short floorclip[MAXVIEWWIDTH]; // Julio-Rats: eram SCREENWIDTH e SCREENHEIGHT
 extern short ceilingclip[MAXVIEWWIDTH];
 
 extern fixed_t yslope[MAXVIEWHEIGHT];

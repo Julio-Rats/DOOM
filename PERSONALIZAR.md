@@ -46,7 +46,8 @@ O F5 e a opção "Graphic Detail" do menu alternam entre os dois. A escolha fica
 | Alto | 640x400 | 320x200 |
 | Baixo | 160x200, com pixels dobrados na horizontal | igual ao DOS (no código de Linux não funcionava) |
 
-Menu, barra de status, mapa e textos são sempre desenhados em 320x200 e ampliados.
+Menu, barra de status, mapa e textos são sempre desenhados em 320x200 e ampliados. Na troca de
+fase, a tela também derrete em 640x400 (`f_wipe.c`).
 
 **Deixar o baixo detalhe mais grosseiro (pixels 2x2):** no `R_RenderPlayerView` (`r_main.c`), coloque no começo da função:
 
@@ -68,8 +69,9 @@ O arquivo também precisa de `#include <string.h>`.
 
 **Alto detalhe em outra resolução:** não é um valor só. O dobro (2x) está fixo no `r_draw.c`
 (`R_InitBuffer`, `R_StoreHiresView`, `R_DrawHiresView`), no `hiresshift` do `r_main.c`, em
-`MAXVIEWWIDTH` e `MAXVIEWHEIGHT` (`doomdef.h`) e no `multiply` do `i_video.c`. A mudança
-completa está no commit `c2af6aa`.
+`MAXVIEWWIDTH` e `MAXVIEWHEIGHT` (`doomdef.h`), no `multiply` do `i_video.c` e no
+`wipe_DrawHires` (`f_wipe.c`). A primeira versão está no commit `c2af6aa`, e o derretimento,
+no `ed2911e`.
 
 ### Janela
 
@@ -218,7 +220,7 @@ Para voltar tudo ao padrão, apague o arquivo: o jogo cria outro.
   `doomu`, `doom`, `doom1`. A ordem é do código original (`d_main.c`).
 - Os WADs ficam nesta pasta, junto do `jogar.bat`. Se o `DOOMWADDIR` estiver definido, no Windows
   ou no Linux, vale a pasta dele. O script não cria nem altera essa variável no seu sistema.
-- `-file` abre mods. Arquivos `.deh` não funcionam: o código original não lê.
+- `-file` e `-deh` abrem mods: veja [Mods com DeHackEd](#mods-com-dehacked-deh).
 - As outras opções vão direto para o jogo: `-warp`, `-skill`, `-nomonsters`, `-fast`, `-respawn`.
 
 ## Correções no jogo original
@@ -239,6 +241,7 @@ Não têm ajuste, mas mudam o comportamento de 1997:
 | Muitas linhas especiais juntas | escrevia por cima de outros dados | aceita 64 (eram 8) | `p_map.c`, `p_enemy.c` |
 | Aviso de jogo modificado (`-file`) | esperava um Enter | só mostra o aviso | `d_main.c` |
 | Aviso "16bit and not pre-cached" | aparecia ao tocar os efeitos | não aparece | `s_sound.c` |
+| Sons gravados fora de 11025 Hz (super shotgun, item reaparecendo) | saíam lentos e graves | velocidade certa | `sndserv/wadread.c` |
 | Limites da visão 3D | 256 paredes, 128 planos | 512 e 256 | `r_defs.h`, `r_plane.c` |
 
 Os saves (`doomsav0.dsg` a `doomsav5.dsg`) ficam em `DOOM/linuxdoom-1.10` e são os mesmos para

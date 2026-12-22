@@ -44,7 +44,7 @@ static const char
 #pragma implementation "p_inter.h"
 #endif
 #include "p_inter.h"
-#include "d_deh.h" // Julio-Rats: .deh
+#include "d_deh.h" // Julio-Rats: .deh (os valores deh_ eram numeros fixos)
 
 #define BONUSADD 6
 

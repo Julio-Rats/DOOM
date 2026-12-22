@@ -147,6 +147,7 @@ void HUlib_eraseTextLine(hu_textline_t *l)
         lh = SHORT(l->f[0]->height) + 1;
         for (y = l->y, yoffset = y * SCREENWIDTH; y < l->y + lh; y++, yoffset += SCREENWIDTH)
         {
+            // Julio-Rats: medidas de 320x200, porque a visao pode estar em 640x400
             if (y < viewwindowy || y >= viewwindowy + scaledviewheight)
                 R_VideoErase(yoffset, SCREENWIDTH); // erase entire line
             else

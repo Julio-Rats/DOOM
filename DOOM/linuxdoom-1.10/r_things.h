@@ -34,7 +34,7 @@ extern vissprite_t vsprsortedhead;
 
 // Constant arrays used for psprite clipping
 //  and initializing clipping.
-extern short negonearray[MAXVIEWWIDTH];
+extern short negonearray[MAXVIEWWIDTH]; // Julio-Rats: era SCREENWIDTH
 extern short screenheightarray[MAXVIEWWIDTH];
 
 // vars for R_DrawMaskedColumn

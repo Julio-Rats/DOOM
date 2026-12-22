@@ -62,7 +62,7 @@ short *lastopening;
 //  floorclip starts out SCREENHEIGHT
 //  ceilingclip starts out -1
 //
-short floorclip[MAXVIEWWIDTH];
+short floorclip[MAXVIEWWIDTH]; // Julio-Rats: daqui ao cachedystep, eram SCREENWIDTH e SCREENHEIGHT
 short ceilingclip[MAXVIEWWIDTH];
 
 //

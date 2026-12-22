@@ -272,6 +272,9 @@ void I_GetEvent(void)
         // fprintf(stderr, "b");
         break;
     case ButtonRelease:
+        // Julio-Rats: a rodinha ja foi tratada. O evento daqui zeraria o giro do tic
+        if (X_event.xbutton.button == Button4 || X_event.xbutton.button == Button5)
+            break;
         event.type = ev_mouse;
         event.data1 =
             (X_event.xbutton.state & Button1Mask) | (X_event.xbutton.state & Button2Mask ? 2 : 0) | (X_event.xbutton.state & Button3Mask ? 4 : 0);

@@ -82,4 +82,5 @@ O WAD também fica nesta pasta, ou na do `DOOMWADDIR`.
 O mouse fica preso na janela do jogo. Trocar de janela solta; voltar prende de novo.
 Para forçar o modo do mouse: `DOOM_MOUSE_MODE=wsl` ou `DOOM_MOUSE_MODE=linux`.
 
-Para levar a outro computador, copie esta pasta inteira. Só clonar o repositório da id Software não basta, porque ele não tem as mudanças feitas aqui.
+Para levar a outro computador, copie esta pasta inteira ou clone este repositório e coloque o WAD.
+O da id Software não serve, porque não tem as mudanças feitas aqui.

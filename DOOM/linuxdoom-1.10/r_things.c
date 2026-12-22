@@ -69,7 +69,7 @@ lighttable_t **spritelights;
 
 // constant arrays
 //  used for psprite clipping and initializing clipping
-short negonearray[MAXVIEWWIDTH];
+short negonearray[MAXVIEWWIDTH]; // Julio-Rats: era SCREENWIDTH
 short screenheightarray[MAXVIEWWIDTH];
 
 //

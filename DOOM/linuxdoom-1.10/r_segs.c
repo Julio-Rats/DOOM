@@ -251,7 +251,7 @@ void R_RenderSegLoop(void)
             texturecolumn = rw_offset - FixedMul(finetangent[angle], rw_distance);
             texturecolumn >>= FRACBITS;
             // calculate lighting
-            index = rw_scale >> (LIGHTSCALESHIFT + hiresshift);
+            index = rw_scale >> (LIGHTSCALESHIFT + hiresshift); // Julio-Rats: hiresshift, para a mesma luz em 640x400
 
             if (index >= MAXLIGHTSCALE)
                 index = MAXLIGHTSCALE - 1;

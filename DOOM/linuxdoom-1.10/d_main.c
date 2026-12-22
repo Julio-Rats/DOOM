@@ -220,6 +220,7 @@ void D_Display(void)
             break;
         if (automapactive)
             AM_Drawer();
+        // Julio-Rats: era viewheight, que agora pode ser de 640x400
         if (wipe || (scaledviewheight != 200 && fullscreen))
             redrawsbar = true;
         if (inhelpscreensstate && !inhelpscreens)

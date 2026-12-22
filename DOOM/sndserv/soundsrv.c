@@ -370,8 +370,12 @@ void grabdata(int c,
         for (name = strtok(strdup(name), "\n"); name; name = strtok(NULL, "\n"))
             openwad(name);
     if ((name = getenv("DOOM_SFX_NAMES")))
-        for (i = 1, name = strtok(strdup(name), "\n"); name && i < NUMSFX; i++, name = strtok(NULL, "\n"))
-            S_sfx[i].name = name;
+    {
+        // strsep, porque o strtok pularia um nome vazio e trocaria os seguintes
+        name = strdup(name);
+        for (i = 1; name && i < NUMSFX; i++)
+            S_sfx[i].name = strsep(&name, "\n");
+    }
 
     for (i = 1; i < NUMSFX; i++)
     {

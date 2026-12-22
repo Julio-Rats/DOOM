@@ -1,8 +1,8 @@
 // Servidor de musica do DOOM, aberto pelo jogo (i_sound.c) como o sndserver.
 //
-// Recebe a musica do WAD (MUS, do jogo, ou MIDI, de mods) pela entrada padrao, gera
-// o som com a biblioteca do fluidsynth e manda para o pacat. O tempo e contado em amostras
-// de audio, entao cada nota sai no ponto exato. Comandos:
+// Recebe a musica do WAD (MUS, do jogo, ou MIDI, de mods) pela entrada padrao,
+// gera o som com a biblioteca do fluidsynth e manda para o pacat. O tempo e contado
+// em amostras de audio, entao cada nota sai no ponto exato. Comandos:
 //   m<tamanho><dados>  carrega uma musica      p<0 ou 1>  toca (1 repete)
 //   s  para    z  pausa    r  continua         v<0 a 15>  volume    q  sai
 #define _GNU_SOURCE
@@ -337,7 +337,7 @@ static void step(void)
         a = byte();
         if (a < 0)
             break;
-        delay = delay * 128 + (a & 127);
+        delay = (delay * 128 + (a & 127)) & 0xfffffff; // arquivo estragado: nao passa do int
     } while (a & 128);
     length += delay;
     left = (long long)delay * TICK;

@@ -34,6 +34,7 @@ static const char
 #include "i_system.h"
 
 #include "w_wad.h"
+#include "d_deh.h" // Julio-Rats: .deh
 
 #include "g_game.h"
 

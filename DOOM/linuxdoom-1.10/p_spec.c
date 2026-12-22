@@ -51,6 +51,7 @@ static const char
 
 // Data.
 #include "sounds.h"
+#include "d_deh.h" // Julio-Rats: .deh
 
 //
 // Animating textures and planes
@@ -149,19 +150,19 @@ void P_InitPicAnims(void)
         if (animdefs[i].istexture)
         {
             // different episode ?
-            if (R_CheckTextureNumForName(animdefs[i].startname) == -1)
+            if (R_CheckTextureNumForName(DEH_String(animdefs[i].startname)) == -1)
                 continue;
 
-            lastanim->picnum = R_TextureNumForName(animdefs[i].endname);
-            lastanim->basepic = R_TextureNumForName(animdefs[i].startname);
+            lastanim->picnum = R_TextureNumForName(DEH_String(animdefs[i].endname));
+            lastanim->basepic = R_TextureNumForName(DEH_String(animdefs[i].startname));
         }
         else
         {
-            if (W_CheckNumForName(animdefs[i].startname) == -1)
+            if (W_CheckNumForName(DEH_String(animdefs[i].startname)) == -1)
                 continue;
 
-            lastanim->picnum = R_FlatNumForName(animdefs[i].endname);
-            lastanim->basepic = R_FlatNumForName(animdefs[i].startname);
+            lastanim->picnum = R_FlatNumForName(DEH_String(animdefs[i].endname));
+            lastanim->basepic = R_FlatNumForName(DEH_String(animdefs[i].startname));
         }
 
         lastanim->istexture = animdefs[i].istexture;

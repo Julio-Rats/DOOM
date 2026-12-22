@@ -836,6 +836,10 @@ P_SpawnMissile(mobj_t *source,
     angle_t an;
     int dist;
 
+    // Julio-Rats: o save nao guarda os alvos. Sem ele, o jogo fechava
+    if (!dest)
+        dest = source;
+
     th = P_SpawnMobj(source->x,
                      source->y,
                      source->z + 4 * 8 * FRACUNIT, type);

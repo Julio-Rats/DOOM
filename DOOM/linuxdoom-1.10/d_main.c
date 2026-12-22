@@ -46,6 +46,7 @@ static const char rcsid[] = "$Id: d_main.c,v 1.8 1997/02/03 22:45:09 b1 Exp $";
 
 #include "z_zone.h"
 #include "w_wad.h"
+#include "d_deh.h" // Julio-Rats: .deh
 #include "s_sound.h"
 #include "v_video.h"
 
@@ -978,6 +979,7 @@ void D_DoomMain(void)
 
     printf("W_Init: Init WADfiles.\n");
     W_InitMultipleFiles(wadfiles);
+    DEH_Init(); // Julio-Rats: .deh
 
     // Check for -file in shareware
     if (modifiedgame)
@@ -1011,9 +1013,8 @@ void D_DoomMain(void)
             "ATTENTION:  This version of DOOM has been modified.  If you would like to\n"
             "get a copy of the original game, call 1-800-IDGAMES or see the readme file.\n"
             "        You will not receive technical support for modified games.\n"
-            "                      press enter to continue\n"
             "===========================================================================\n");
-        getchar();
+        // Julio-Rats: esperava um Enter aqui (getchar)
     }
 
     // Check and print which version is executed.

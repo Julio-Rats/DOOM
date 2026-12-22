@@ -39,6 +39,7 @@ static const char
 #include "sounds.h"
 
 #include "p_pspr.h"
+#include "d_deh.h" // Julio-Rats: .deh
 
 #define LOWERSPEED FRACUNIT * 6
 #define RAISESPEED FRACUNIT * 6
@@ -47,7 +48,7 @@ static const char
 #define WEAPONTOP 32 * FRACUNIT
 
 // plasma cells for a bfg attack
-#define BFGCELLS 40
+#define BFGCELLS deh_bfgcells // Julio-Rats: era 40
 
 //
 // P_SetPsprite

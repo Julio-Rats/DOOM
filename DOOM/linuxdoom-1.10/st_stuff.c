@@ -33,6 +33,7 @@ static const char
 #include "z_zone.h"
 #include "m_random.h"
 #include "w_wad.h"
+#include "d_deh.h" // Julio-Rats: .deh
 
 #include "doomdef.h"
 
@@ -554,7 +555,7 @@ ST_Responder(event_t *ev)
                     if (plyr->mo)
                         plyr->mo->health = 100;
 
-                    plyr->health = 100;
+                    plyr->health = deh_godhealth;
                     plyr->message = STSTR_DQDON;
                 }
                 else
@@ -563,8 +564,8 @@ ST_Responder(event_t *ev)
             // 'fa' cheat for killer fucking arsenal
             else if (cht_CheckCheat(&cheat_ammonokey, ev->data1))
             {
-                plyr->armorpoints = 200;
-                plyr->armortype = 2;
+                plyr->armorpoints = deh_faarmor;
+                plyr->armortype = deh_faarmorclass;
 
                 for (i = 0; i < NUMWEAPONS; i++)
                     plyr->weaponowned[i] = true;
@@ -577,8 +578,8 @@ ST_Responder(event_t *ev)
             // 'kfa' cheat for key full ammo
             else if (cht_CheckCheat(&cheat_ammo, ev->data1))
             {
-                plyr->armorpoints = 200;
-                plyr->armortype = 2;
+                plyr->armorpoints = deh_kfaarmor;
+                plyr->armortype = deh_kfaarmorclass;
 
                 for (i = 0; i < NUMWEAPONS; i++)
                     plyr->weaponowned[i] = true;

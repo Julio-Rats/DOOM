@@ -44,6 +44,7 @@ static const char
 #pragma implementation "p_inter.h"
 #endif
 #include "p_inter.h"
+#include "d_deh.h" // Julio-Rats: .deh
 
 #define BONUSADD 6
 
@@ -334,13 +335,13 @@ void P_TouchSpecialThing(mobj_t *special,
     {
         // armor
     case SPR_ARM1:
-        if (!P_GiveArmor(player, 1))
+        if (!P_GiveArmor(player, deh_greenarmor))
             return;
         player->message = GOTARMOR;
         break;
 
     case SPR_ARM2:
-        if (!P_GiveArmor(player, 2))
+        if (!P_GiveArmor(player, deh_bluearmor))
             return;
         player->message = GOTMEGA;
         break;
@@ -348,25 +349,25 @@ void P_TouchSpecialThing(mobj_t *special,
         // bonus items
     case SPR_BON1:
         player->health++; // can go over 100%
-        if (player->health > 200)
-            player->health = 200;
+        if (player->health > deh_maxhealth)
+            player->health = deh_maxhealth;
         player->mo->health = player->health;
         player->message = GOTHTHBONUS;
         break;
 
     case SPR_BON2:
         player->armorpoints++; // can go over 100%
-        if (player->armorpoints > 200)
-            player->armorpoints = 200;
+        if (player->armorpoints > deh_maxarmor)
+            player->armorpoints = deh_maxarmor;
         if (!player->armortype)
             player->armortype = 1;
         player->message = GOTARMBONUS;
         break;
 
     case SPR_SOUL:
-        player->health += 100;
-        if (player->health > 200)
-            player->health = 200;
+        player->health += deh_soulhealth;
+        if (player->health > deh_maxsoul)
+            player->health = deh_maxsoul;
         player->mo->health = player->health;
         player->message = GOTSUPER;
         sound = sfx_getpow;
@@ -375,7 +376,7 @@ void P_TouchSpecialThing(mobj_t *special,
     case SPR_MEGA:
         if (gamemode != commercial)
             return;
-        player->health = 200;
+        player->health = deh_megahealth;
         player->mo->health = player->health;
         P_GiveArmor(player, 2);
         player->message = GOTMSPHERE;

@@ -42,6 +42,7 @@ static const char
 #include "z_zone.h"
 #include "v_video.h"
 #include "w_wad.h"
+#include "d_deh.h" // Julio-Rats: .deh
 
 #include "r_local.h"
 
@@ -666,7 +667,7 @@ void M_QuickSave(void)
         quickSaveSlot = -2; // means to pick a slot now
         return;
     }
-    sprintf(tempstring, QSPROMPT, savegamestrings[quickSaveSlot]);
+    snprintf(tempstring, sizeof(tempstring), DEH_Format(QSPROMPT), savegamestrings[quickSaveSlot]);
     M_StartMessage(tempstring, M_QuickSaveResponse, true);
 }
 
@@ -695,7 +696,7 @@ void M_QuickLoad(void)
         M_StartMessage(QSAVESPOT, NULL, false);
         return;
     }
-    sprintf(tempstring, QLPROMPT, savegamestrings[quickSaveSlot]);
+    snprintf(tempstring, sizeof(tempstring), DEH_Format(QLPROMPT), savegamestrings[quickSaveSlot]);
     M_StartMessage(tempstring, M_QuickLoadResponse, true);
 }
 
@@ -1023,9 +1024,9 @@ void M_QuitDOOM(int choice)
     // We pick index 0 which is language sensitive,
     //  or one at random, between 1 and maximum number.
     if (language != english)
-        sprintf(endstring, "%s\n\n" DOSY, endmsg[0]);
+        snprintf(endstring, sizeof(endstring), DEH_Format("%s\n\n" DOSY), DEH_String(endmsg[0])); // Julio-Rats: .deh
     else
-        sprintf(endstring, "%s\n\n" DOSY, endmsg[(gametic % (NUM_QUITMESSAGES - 2)) + 1]);
+        snprintf(endstring, sizeof(endstring), DEH_Format("%s\n\n" DOSY), DEH_String(endmsg[(gametic % (NUM_QUITMESSAGES - 2)) + 1])); // Julio-Rats: .deh
 
     M_StartMessage(endstring, M_QuitResponse, true);
 }
@@ -1127,7 +1128,7 @@ void M_StartMessage(char *string,
 {
     messageLastMenuActive = menuactive;
     messageToPrint = 1;
-    messageString = string;
+    messageString = DEH_String(string); // Julio-Rats: .deh
     messageRoutine = routine;
     messageNeedsInput = input;
     menuactive = true;
@@ -1632,14 +1633,15 @@ void M_Drawer(void)
                 if (*(messageString + start + i) == '\n')
                 {
                     memset(string, 0, 40);
-                    strncpy(string, messageString + start, i);
+                    strncpy(string, messageString + start, i < 39 ? i : 39); // Julio-Rats: o texto do .deh pode ser maior
                     start += i + 1;
                     break;
                 }
 
             if (i == strlen(messageString + start))
             {
-                strcpy(string, messageString + start);
+                memset(string, 0, 40);
+                strncpy(string, messageString + start, 39); // Julio-Rats: idem
                 start += i;
             }
 

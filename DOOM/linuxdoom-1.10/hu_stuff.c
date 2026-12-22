@@ -34,6 +34,7 @@ static const char
 #include "hu_stuff.h"
 #include "hu_lib.h"
 #include "w_wad.h"
+#include "d_deh.h" // Julio-Rats: .deh
 
 #include "s_sound.h"
 
@@ -451,6 +452,7 @@ void HU_Start(void)
         break;
     }
 
+    s = DEH_String(s); // Julio-Rats: .deh
     while (*s)
         HUlib_addCharToTextLine(&w_title, *(s++));
 
@@ -503,7 +505,7 @@ void HU_Ticker(void)
         // display message if necessary
         if ((plr->message && !message_nottobefuckedwith) || (plr->message && message_dontfuckwithme))
         {
-            HUlib_addMessageToSText(&w_message, 0, plr->message);
+            HUlib_addMessageToSText(&w_message, 0, DEH_String(plr->message)); // Julio-Rats: .deh
             plr->message = 0;
             message_on = true;
             message_counter = HU_MSGTIMEOUT;

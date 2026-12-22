@@ -238,7 +238,7 @@ boolean P_CheckMissileRange(mobj_t *actor)
 fixed_t xspeed[8] = {FRACUNIT, 47000, 0, -47000, -FRACUNIT, -47000, 0, 47000};
 fixed_t yspeed[8] = {0, 47000, FRACUNIT, 47000, 0, -47000, -FRACUNIT, -47000};
 
-#define MAXSPECIALCROSS 8
+#define MAXSPECIALCROSS 64 // Julio-Rats: era 8, pouco para fases de mods
 
 extern line_t *spechit[MAXSPECIALCROSS];
 extern int numspechit;
@@ -1819,6 +1819,13 @@ void A_SpawnFly(mobj_t *mo)
         return; // still flying
 
     targ = mo->target;
+
+    // Julio-Rats: o save nao guarda os alvos. Sem ele, o jogo fechava
+    if (!targ)
+    {
+        P_RemoveMobj(mo);
+        return;
+    }
 
     // First spawn teleport fog.
     fog = P_SpawnMobj(targ->x, targ->y, targ->z, MT_SPAWNFIRE);

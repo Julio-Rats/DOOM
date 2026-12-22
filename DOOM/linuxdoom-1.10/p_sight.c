@@ -296,6 +296,10 @@ P_CheckSight(mobj_t *t1,
     int bytenum;
     int bitnum;
 
+    // Julio-Rats: o save nao guarda os alvos. Sem ele, o jogo fechava
+    if (!t1 || !t2)
+        return false;
+
     // First check for trivial rejection.
 
     // Determine subsector entries in REJECT table.

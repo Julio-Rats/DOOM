@@ -32,6 +32,7 @@ static const char
 #include "z_zone.h"
 #include "v_video.h"
 #include "w_wad.h"
+#include "d_deh.h" // Julio-Rats: .deh
 #include "s_sound.h"
 
 // Data.
@@ -182,6 +183,8 @@ void F_StartFinale(void)
         finaletext = c1text;   // FIXME - other text, music?
         break;
     }
+
+    finaletext = DEH_String(finaletext); // Julio-Rats: .deh
 
     finalestage = 0;
     finalecount = 0;
@@ -603,7 +606,7 @@ void F_CastDrawer(void)
     // erase the entire screen to a background
     V_DrawPatch(0, 0, 0, W_CacheLumpName("BOSSBACK", PU_CACHE));
 
-    F_CastPrint(castorder[castnum].name);
+    F_CastPrint(DEH_String(castorder[castnum].name)); // Julio-Rats: .deh
 
     // draw the current frame in the middle of the screen
     sprdef = &sprites[caststate->sprite];

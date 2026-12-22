@@ -41,6 +41,7 @@ static const char
 #include "r_state.h"
 // Data.
 #include "sounds.h"
+#include "d_deh.h" // Julio-Rats: .deh
 
 fixed_t tmbbox[4];
 mobj_t *tmthing;
@@ -62,7 +63,7 @@ line_t *ceilingline;
 
 // keep track of special lines as they are hit,
 // but don't process them until the move is proven valid
-#define MAXSPECIALCROSS 8
+#define MAXSPECIALCROSS 64 // Julio-Rats: era 8, pouco para fases de mods
 
 line_t *spechit[MAXSPECIALCROSS];
 int numspechit;
@@ -227,8 +228,9 @@ boolean PIT_CheckLine(line_t *ld)
     // if contacted a special line, add it to the list
     if (ld->special)
     {
-        spechit[numspechit] = ld;
-        numspechit++;
+        // Julio-Rats: sem o limite, escrevia por cima de outros dados
+        if (numspechit < MAXSPECIALCROSS)
+            spechit[numspechit++] = ld;
     }
 
     return true;
@@ -282,7 +284,7 @@ boolean PIT_CheckThing(mobj_t *thing)
         if (tmthing->z + tmthing->height < thing->z)
             return true; // underneath
 
-        if (tmthing->target && (tmthing->target->type == thing->type ||
+        if (!deh_infight && tmthing->target && (tmthing->target->type == thing->type ||
                                 (tmthing->target->type == MT_KNIGHT && thing->type == MT_BRUISER) ||
                                 (tmthing->target->type == MT_BRUISER && thing->type == MT_KNIGHT)))
         {

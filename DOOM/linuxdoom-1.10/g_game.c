@@ -52,6 +52,7 @@ static const char
 #include "v_video.h"
 
 #include "w_wad.h"
+#include "d_deh.h" // Julio-Rats: .deh
 
 #include "p_local.h"
 
@@ -67,7 +68,7 @@ static const char
 
 #include "g_game.h"
 
-#define SAVEGAMESIZE 0x2c000
+#define SAVEGAMESIZE 0x200000 // Julio-Rats: era 0x2c000, pouco para fases de mods
 #define SAVESTRINGSIZE 24
 
 boolean G_CheckDemoStatus(void);
@@ -434,11 +435,11 @@ void G_DoLoadLevel(void)
     // depending on the current episode, and the game version.
     if ((gamemode == commercial) || (gamemode == pack_tnt) || (gamemode == pack_plut))
     {
-        skytexture = R_TextureNumForName("SKY3");
+        skytexture = R_TextureNumForName(DEH_String("SKY3"));
         if (gamemap < 12)
-            skytexture = R_TextureNumForName("SKY1");
+            skytexture = R_TextureNumForName(DEH_String("SKY1"));
         else if (gamemap < 21)
-            skytexture = R_TextureNumForName("SKY2");
+            skytexture = R_TextureNumForName(DEH_String("SKY2"));
     }
 
     levelstarttic = gametic; // for time calculation
@@ -783,11 +784,11 @@ void G_PlayerReborn(int player)
 
     p->usedown = p->attackdown = true; // don't do anything immediately
     p->playerstate = PST_LIVE;
-    p->health = MAXHEALTH;
+    p->health = deh_initialhealth; // Julio-Rats: .deh
     p->readyweapon = p->pendingweapon = wp_pistol;
     p->weaponowned[wp_fist] = true;
     p->weaponowned[wp_pistol] = true;
-    p->ammo[am_clip] = 50;
+    p->ammo[am_clip] = deh_initialbullets; // Julio-Rats: .deh
 
     for (i = 0; i < NUMAMMO; i++)
         p->maxammo[i] = maxammo[i];
@@ -857,7 +858,7 @@ void G_DeathMatchSpawnPlayer(int playernum)
 
     selections = deathmatch_p - deathmatchstarts;
     if (selections < 4)
-        I_Error("Only %i deathmatch spots, 4 required", selections);
+        I_Error(DEH_Format("Only %i deathmatch spots, 4 required"), selections);
 
     for (j = 0; j < 20; j++)
     {
@@ -1227,7 +1228,11 @@ void G_DoSaveGame(void)
         sprintf(name, SAVEGAMENAME "%d.dsg", savegameslot);
     description = savedescription;
 
-    save_p = savebuffer = screens[1] + 0x4000;
+    // Julio-Rats: ficava em uma sobra da tela, menor que o proprio limite.
+    // So existe durante o save
+    save_p = savebuffer = malloc(SAVEGAMESIZE);
+    if (!savebuffer)
+        I_Error("Savegame buffer overrun");
 
     memcpy(save_p, description, SAVESTRINGSIZE);
     save_p += SAVESTRINGSIZE;
@@ -1256,6 +1261,7 @@ void G_DoSaveGame(void)
     if (length > SAVEGAMESIZE)
         I_Error("Savegame buffer overrun");
     M_WriteFile(name, savebuffer, length);
+    free(savebuffer);
     gameaction = ga_nothing;
     savedescription[0] = 0;
 
@@ -1387,26 +1393,26 @@ void G_InitNew(skill_t skill,
     // set the sky map for the episode
     if (gamemode == commercial)
     {
-        skytexture = R_TextureNumForName("SKY3");
+        skytexture = R_TextureNumForName(DEH_String("SKY3"));
         if (gamemap < 12)
-            skytexture = R_TextureNumForName("SKY1");
+            skytexture = R_TextureNumForName(DEH_String("SKY1"));
         else if (gamemap < 21)
-            skytexture = R_TextureNumForName("SKY2");
+            skytexture = R_TextureNumForName(DEH_String("SKY2"));
     }
     else
         switch (episode)
         {
         case 1:
-            skytexture = R_TextureNumForName("SKY1");
+            skytexture = R_TextureNumForName(DEH_String("SKY1"));
             break;
         case 2:
-            skytexture = R_TextureNumForName("SKY2");
+            skytexture = R_TextureNumForName(DEH_String("SKY2"));
             break;
         case 3:
-            skytexture = R_TextureNumForName("SKY3");
+            skytexture = R_TextureNumForName(DEH_String("SKY3"));
             break;
         case 4: // Special Edition sky
-            skytexture = R_TextureNumForName("SKY4");
+            skytexture = R_TextureNumForName(DEH_String("SKY4"));
             break;
         }
 

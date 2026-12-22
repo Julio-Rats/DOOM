@@ -92,6 +92,26 @@ jogar.bat -fullscreen -iwad doomu
 
 Para abrir sempre assim, acrescente a opção na linha do `jogar.bat`: `./jogar.sh -fullscreen %*`.
 
+## Mods com DeHackEd (.deh)
+
+O `.deh` muda as regras do jogo: vida dos monstros, animações, armas, textos e nomes de fases.
+
+```
+jogar.bat -iwad .\wads\doom2.wad -file .\wads\atone.wad
+jogar.bat -iwad .\wads\doom2.wad -file .\wads\mod.wad -deh .\wads\mod.deh
+```
+
+- **Dentro do WAD:** se o WAD do `-file` traz um `DEHACKED`, ele é aplicado sozinho.
+- **`-deh`:** aplica os arquivos indicados (aceita vários) e ignora o `DEHACKED` do WAD.
+- **Sem mod:** nada é lido.
+- **No terminal:** aparece quantas mudanças foram aplicadas e a linha de cada problema.
+- **O que aceita:** o formato clássico (`Thing`, `Frame`, `Pointer`, `Sound`, `Ammo`, `Weapon`, `Misc`,
+  `Cheat` e `Text`). Extensões de outros jogos (BEX, MBF21, DSDHacked) são avisadas e puladas.
+- **Efeitos sonoros:** os do mod ainda não tocam. O `sndserv` só lê o WAD principal.
+- **Saves:** abra o save com o mesmo mod em que ele foi feito.
+- **Onde fica:** `d_deh.c`. O arquivo é lido uma vez, na abertura, e os valores vão direto para as
+  tabelas do jogo.
+
 ## Som
 
 ### Música
@@ -206,6 +226,10 @@ Não têm ajuste, mas mudam o comportamento de 1997:
 | `idmus` com número errado | fechava o jogo | "IMPOSSIBLE SELECTION" | `st_stuff.c` |
 | Jogador no canto exato de uma parede | podia fechar o jogo | funciona | `r_main.c` |
 | Uso do processador | ocupava um núcleo inteiro, mesmo parado | descansa entre um quadro e outro (perto de 14% de um núcleo) | `d_net.c`, `d_main.c` |
+| Save em fase muito grande | estourava a memória reservada e fechava o jogo | salva até 2 MB | `g_game.c` |
+| Carregar save com um ataque em andamento | podia fechar o jogo | funciona | `p_saveg.c`, `p_sight.c`, `p_mobj.c`, `p_enemy.c` |
+| Muitas linhas especiais juntas | escrevia por cima de outros dados | aceita 64 (eram 8) | `p_map.c`, `p_enemy.c` |
+| Aviso de jogo modificado (`-file`) | esperava um Enter | só mostra o aviso | `d_main.c` |
 | Aviso "16bit and not pre-cached" | aparecia ao tocar os efeitos | não aparece | `s_sound.c` |
 | Limites da visão 3D | 256 paredes, 128 planos | 512 e 256 | `r_defs.h`, `r_plane.c` |
 

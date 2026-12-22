@@ -282,6 +282,7 @@ void P_UnArchiveThinkers(void)
             save_p += sizeof(*mobj);
             mobj->state = &states[(int)mobj->state];
             mobj->target = NULL;
+            mobj->tracer = NULL; // Julio-Rats: era um endereco velho, e podia fechar o jogo
             if (mobj->player)
             {
                 mobj->player = &players[(int)mobj->player - 1];

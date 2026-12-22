@@ -254,8 +254,8 @@ default_t defaults[] =
 
         {"use_mouse", &usemouse, 1},
         {"mouseb_fire", &mousebfire, 0},
-        {"mouseb_strafe", &mousebstrafe, 1},
-        {"mouseb_forward", &mousebforward, 2},
+        {"mouseb_strafe", &mousebstrafe, 2}, // Julio-Rats: era 1, o do meio
+        {"mouseb_forward", &mousebforward, -1}, // Julio-Rats: era 2, o direito
 
         {"use_joystick", &usejoystick, 0},
         {"joyb_fire", &joybfire, 0},

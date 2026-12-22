@@ -215,6 +215,38 @@ int G_CmdChecksum(ticcmd_t *cmd)
     return sum;
 }
 
+// Julio-Rats: rodinha do mouse. Quantos passos ela andou desde o ultimo tic
+static int wheelsteps;
+
+// A proxima arma que o jogador tem, na ordem dos numeros do teclado. No fim da
+// lista, da a volta. Conta a partir da arma que ja esta subindo, se houver
+static int G_WheelWeapon(player_t *player, int steps)
+{
+    static int order[NUMWEAPONS] =
+        {
+            wp_fist, wp_chainsaw, wp_pistol, wp_shotgun, wp_supershotgun,
+            wp_chaingun, wp_missile, wp_plasma, wp_bfg};
+    int dir = steps > 0 ? 1 : NUMWEAPONS - 1;
+    int current = player->pendingweapon;
+    int i, w;
+
+    if (current == wp_nochange)
+        current = player->readyweapon;
+    for (i = 0; i < NUMWEAPONS - 1 && order[i] != current; i++)
+        ;
+
+    for (steps = abs(steps) % NUMWEAPONS; steps; steps--)
+        do
+        {
+            i = (i + dir) % NUMWEAPONS;
+            w = order[i];
+        } while (!player->weaponowned[w] ||
+                 (w == wp_supershotgun && gamemode != commercial) ||
+                 ((w == wp_plasma || w == wp_bfg) && gamemode == shareware));
+
+    return order[i];
+}
+
 //
 // G_BuildTiccmd
 // Builds a ticcmd from all of the available inputs
@@ -326,6 +358,21 @@ void G_BuildTiccmd(ticcmd_t *cmd)
             cmd->buttons |= i << BT_WEAPONSHIFT;
             break;
         }
+
+    // Julio-Rats: rodinha do mouse. A super shotgun (8) nao cabe nos 3 bits, entao
+    // vai como shotgun sem o BT_EXACT
+    if (wheelsteps && gamestate == GS_LEVEL && !(cmd->buttons & BT_CHANGE) &&
+        players[consoleplayer].playerstate == PST_LIVE)
+    {
+        i = G_WheelWeapon(&players[consoleplayer], wheelsteps);
+        cmd->buttons |= BT_CHANGE;
+        if (i == wp_supershotgun)
+            i = wp_shotgun;
+        else
+            cmd->buttons |= BT_EXACT;
+        cmd->buttons |= i << BT_WEAPONSHIFT;
+    }
+    wheelsteps = 0;
 
     // mouse
     if (mousebuttons[mousebforward])
@@ -533,6 +580,12 @@ boolean G_Responder(event_t *ev)
         if (ev->data1 == KEY_PAUSE)
         {
             sendpause = true;
+            return true;
+        }
+        // Julio-Rats: rodinha do mouse
+        if (ev->data1 == KEY_WHEELUP || ev->data1 == KEY_WHEELDOWN)
+        {
+            wheelsteps += ev->data1 == KEY_WHEELUP ? 1 : -1;
             return true;
         }
         if (ev->data1 < NUMKEYS)

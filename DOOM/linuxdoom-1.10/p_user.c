@@ -265,12 +265,14 @@ void P_PlayerThink(player_t *player)
         //  (read: not in the middle of an attack).
         newweapon = (cmd->buttons & BT_WEAPONMASK) >> BT_WEAPONSHIFT;
 
-        if (newweapon == wp_fist && player->weaponowned[wp_chainsaw] && !(player->readyweapon == wp_chainsaw && player->powers[pw_strength]))
+        if (cmd->buttons & BT_EXACT)
+            ; // Julio-Rats: rodinha do mouse, sem alternar
+        else if (newweapon == wp_fist && player->weaponowned[wp_chainsaw] && !(player->readyweapon == wp_chainsaw && player->powers[pw_strength]))
         {
             newweapon = wp_chainsaw;
         }
 
-        if ((gamemode == commercial) && newweapon == wp_shotgun && player->weaponowned[wp_supershotgun] && player->readyweapon != wp_supershotgun)
+        if (!(cmd->buttons & BT_EXACT) && (gamemode == commercial) && newweapon == wp_shotgun && player->weaponowned[wp_supershotgun] && player->readyweapon != wp_supershotgun)
         {
             newweapon = wp_supershotgun;
         }

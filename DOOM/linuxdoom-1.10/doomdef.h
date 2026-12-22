@@ -266,6 +266,10 @@ typedef enum
 
 #define KEY_LALT KEY_RALT
 
+// Julio-Rats: rodinha do mouse, troca de arma
+#define KEY_WHEELUP (0x80 + 0x70)
+#define KEY_WHEELDOWN (0x80 + 0x71)
+
 // DOOM basic types (boolean),
 //  and max/min values.
 // #include "doomtype.h"

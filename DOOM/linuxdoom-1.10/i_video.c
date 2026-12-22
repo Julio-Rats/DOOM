@@ -255,6 +255,14 @@ void I_GetEvent(void)
         // fprintf(stderr, "ku");
         break;
     case ButtonPress:
+        // Julio-Rats: a rodinha chega como os botoes 4 e 5
+        if (X_event.xbutton.button == Button4 || X_event.xbutton.button == Button5)
+        {
+            event.type = ev_keydown;
+            event.data1 = X_event.xbutton.button == Button4 ? KEY_WHEELUP : KEY_WHEELDOWN;
+            D_PostEvent(&event);
+            break;
+        }
         event.type = ev_mouse;
         event.data1 =
             (X_event.xbutton.state & Button1Mask) | (X_event.xbutton.state & Button2Mask ? 2 : 0) | (X_event.xbutton.state & Button3Mask ? 4 : 0) | (X_event.xbutton.button == Button1) | (X_event.xbutton.button == Button2 ? 2 : 0) | (X_event.xbutton.button == Button3 ? 4 : 0);

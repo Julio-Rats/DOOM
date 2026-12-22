@@ -165,7 +165,13 @@ jogar.bat
   por `false` no `mouse_win.cs` (WSL) ou `AUTO_CAPTURE 1` por `0` no `wsl.c` (sem WSL).
 - **Níveis do menu:** a tabela `menu[10]`, no `wsl.c`, tem a velocidade de cada nível, em %.
   No original o menu quase não fazia diferença.
-- **Mouse para frente e para trás:** desligado, porque faria o personagem andar.
+- **Botão direito:** segurado, mover o mouse anda de lado em vez de girar. O clique duplo abre
+  portas e aciona botões, como no original. O botão é o `mouseb_strafe` do `~/.doomrc`
+  (0 esquerdo, 1 do meio, 2 direito).
+- **Rodinha:** troca de arma, só entre as que você tem. Para cima vai para a próxima, para baixo
+  volta. Para inverter, troque o `1 : -1` por `-1 : 1` no `G_Responder` (`g_game.c`).
+- **Mouse para frente e para trás:** desligado, no movimento e nos botões. O original andava com o
+  botão direito; para ter isso em outro botão, use o `mouseb_forward` (-1 é nenhum).
 - **Modo:** `DOOM_MOUSE_MODE=wsl` ou `linux` força o jeito de prender o mouse.
 
 ## Teclas e preferências (`~/.doomrc`)

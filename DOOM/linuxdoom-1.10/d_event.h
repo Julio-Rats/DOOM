@@ -81,6 +81,10 @@ typedef enum
     BT_WEAPONMASK = (8 + 16 + 32),
     BT_WEAPONSHIFT = 3,
 
+    // Julio-Rats: a arma pedida e exatamente esta. Sem ele, o 1 alterna com a
+    // motosserra e o 3 com a super shotgun, como no teclado
+    BT_EXACT = 64,
+
     // Pause the game.
     BTS_PAUSE = 1,
     // Save the game at each console.

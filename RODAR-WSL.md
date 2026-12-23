@@ -6,6 +6,21 @@ Se o seu Ubuntu está instalado direto no computador, veja o [RODAR-LINUX.md](RO
 O `./jogar.sh` faz tudo isto com um comando só. Este guia mostra o que acontece em cada etapa.
 Rode tudo no mesmo terminal do Ubuntu, começando na raiz do projeto (a pasta do `jogar.sh`).
 
+## O que fazer uma vez e o que fazer sempre
+
+| Passo | Quando |
+|---|---|
+| 1. Instalar os pacotes | só uma vez |
+| 2. Preparar a pasta do jogo | só uma vez, menos o `cd`, que é em todo terminal novo |
+| 3. Compilar | só uma vez, ou quando o código mudar |
+| 4. Abrir a tela | **toda vez** |
+| 5. Configurar som, música e mouse | **uma vez por terminal** |
+| 6. Ligar o mouse do Windows | **toda vez** |
+| 7. Abrir o DOOM | **toda vez** |
+| 8. Fechar tudo | **toda vez** |
+
+Já fez a primeira vez? Vá direto para [Jogar de novo](#jogar-de-novo).
+
 ## 1. Instalar os pacotes (só uma vez)
 
 ```bash
@@ -34,7 +49,7 @@ Instala tudo de uma vez:
 ```bash
 cd DOOM/linuxdoom-1.10
 ```
-Entra na pasta do código, partindo da raiz do projeto. **Todos os comandos daqui para baixo rodam nela.**
+Entra na pasta do código, partindo da raiz do projeto. **Todos os comandos daqui para baixo rodam nela**, então repita este em todo terminal novo.
 
 ```bash
 mkdir -p ~/doom-run
@@ -105,7 +120,7 @@ O jogo não toca som sozinho. Ele abre outros programas e manda os pedidos para 
 
 O jogo abre o `sndserver` e o `musserver` sozinho, se estiverem na pasta do `DOOMWADDIR`. O Xephyr você abre no passo 4.
 
-## 4. Abrir a tela
+## 4. Abrir a tela (toda vez)
 
 ```bash
 Xephyr :2 -ac -resizeable -screen 960x600x8 -title DOOM >/dev/null 2>&1 &
@@ -124,7 +139,7 @@ xephyr=$!
 ```
 Guarda o número desse processo, para fechar a tela no final.
 
-## 5. Configurar som, música e mouse
+## 5. Configurar som, música e mouse (uma vez por terminal)
 
 Estas variáveis só valem no terminal em que foram digitadas.
 
@@ -153,7 +168,7 @@ export DOOM_SOM_WIN="$(wslpath -w ../../som_win.cs)"
 ```
 Só no WSL: manda os efeitos direto para o Windows, sem o atraso do áudio do WSL.
 
-## 6. Ligar o mouse do Windows
+## 6. Ligar o mouse do Windows (toda vez)
 
 Só no WSL. O Linux de dentro do WSL não consegue prender o ponteiro do Windows. Sem este passo,
 a câmera gira sozinha quando o ponteiro para perto da borda da janela.
@@ -173,7 +188,7 @@ eval "exec ${MOUSE[0]}<&- ${MOUSE[1]}>&-"
 ```
 Fecha as cópias que sobraram desses canais. Assim o programa do mouse termina quando o 3 e o 4 forem fechados.
 
-## 7. Abrir o DOOM
+## 7. Abrir o DOOM (toda vez)
 
 Em janela:
 
@@ -197,7 +212,7 @@ O que cada parte faz:
 
 Para ir direto a uma fase, acrescente `-warp 1 -skill 4` no final.
 
-## 8. Fechar tudo
+## 8. Fechar tudo (toda vez)
 
 ```bash
 exec 3<&- 4>&-
@@ -211,5 +226,44 @@ Fecha o Xephyr.
 
 ## Jogar de novo
 
-No mesmo terminal, repita os passos 4, 6, 7 e 8. Em um terminal novo, rode antes
-`cd DOOM/linuxdoom-1.10` e repita também o passo 5.
+**Em todo terminal novo**, na raiz do projeto:
+
+```bash
+cd DOOM/linuxdoom-1.10
+export DOOMWADDIR=~/doom-run
+export DOOM_SF2=/usr/share/sounds/sf2/TimGM6mb.sf2
+export DOOM_HOST_DISPLAY=$DISPLAY
+export DOOM_MOUSE_SENS=40
+export DOOM_SOM_WIN="$(wslpath -w ../../som_win.cs)"
+```
+
+**Toda vez que for jogar**, nesta ordem:
+
+```bash
+Xephyr :2 -ac -resizeable -screen 960x600x8 -title DOOM >/dev/null 2>&1 &
+xephyr=$!
+coproc MOUSE { exec powershell.exe -NoProfile -NonInteractive -Command "Add-Type -Path '$(wslpath -w ../../mouse_win.cs)'; [DoomMouse]::Run()" 2>/dev/null; }
+exec 3<"/dev/fd/${MOUSE[0]}" 4>"/dev/fd/${MOUSE[1]}"
+eval "exec ${MOUSE[0]}<&- ${MOUSE[1]}>&-"
+```
+
+Abra o jogo. Em tela cheia:
+
+```bash
+DOOM_MOUSE_FD=3 DOOM_MENU_FD=4 DOOM_FULLSCREEN=1 LD_PRELOAD=../../wsl.so DISPLAY=:2 ./linux/linuxxdoom -grabmouse
+```
+
+Ou em janela:
+
+```bash
+DOOM_MOUSE_FD=3 DOOM_MENU_FD=4 LD_PRELOAD=../../wsl.so DISPLAY=:2 ./linux/linuxxdoom -grabmouse
+```
+
+**Depois de sair do jogo:**
+
+```bash
+exec 3<&- 4>&-
+kill $xephyr
+```
+
+Não precisa instalar, refazer o atalho do WAD nem compilar de novo.

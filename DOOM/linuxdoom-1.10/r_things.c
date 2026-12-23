@@ -218,7 +218,8 @@ void R_InitSpriteDefs(char **namelist)
                 {
                     frame = lumpinfo[l].name[6] - 'A';
                     rotation = lumpinfo[l].name[7] - '0';
-                    R_InstallSpriteLump(l, frame, rotation, true);
+                    // Julio-Rats: era l, e o lado espelhado nao era trocado
+                    R_InstallSpriteLump(patched, frame, rotation, true);
                 }
             }
         }

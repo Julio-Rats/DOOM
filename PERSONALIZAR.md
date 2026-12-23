@@ -113,12 +113,27 @@ jogar.bat -iwad .\wads\doom2.wad -file .\wads\mod.wad -deh .\wads\mod.deh
 - **No terminal:** aparece quantas mudanças foram aplicadas e a linha de cada problema.
 - **O que aceita:** o formato clássico (`Thing`, `Frame`, `Pointer`, `Sound`, `Ammo`, `Weapon`, `Misc`,
   `Cheat` e `Text`). Extensões de outros jogos (BEX, MBF21, DSDHacked) são avisadas e puladas.
+- **Imagens:** um WAD do `-file` pode trocar só algumas imagens de armas, monstros e itens. No
+  original, o jogo fechava com `bad texturecolumn` ou a imagem sumia (`r_data.c` e `r_things.c`).
+  Imagens com nomes que o Doom não tem, como quadros a mais em uma animação, continuam sem suporte.
 - **Músicas:** o `musica_wsl.c` toca os dois formatos que os mods usam, MUS e MIDI.
 - **Efeitos sonoros:** o servidor de som (`DOOM/sndserv`) também lê os WADs do `-file` e ajusta
   sons gravados em outra velocidade.
-- **Saves:** abra o save com o mesmo mod em que ele foi feito.
+- **Saves:** abra o save com o mesmo mod em que ele foi feito. Os saves de todos os mods ficam na
+  mesma pasta: use um espaço diferente para cada um, para não apagar o de outro.
 - **Onde fica:** `d_deh.c`. O arquivo é lido uma vez, na abertura, e os valores vão direto para as
   tabelas do jogo.
+
+Mods com mais de um arquivo que foram testados aqui, com o Doom 2:
+
+| Mod | Opções |
+|---|---|
+| Back to Saturn X, episódio 1 | `-file btsx_e1a.wad btsx_e1b.wad -deh btsx_e1.deh` |
+| Back to Saturn X, episódio 2 | `-file btsx_e2a.wad btsx_e2b.wad -deh btsx_e2.deh` |
+| Down the Drain | `-file DRN.wad DRN_MUS.wad -deh DRN.deh` |
+| Blaster do Dark Forces (`dt-dfpak`) | `-file DT-BLSTR.WAD -deh DT-BLSTR.DEH` |
+
+O blaster só troca armas, então dá para juntar com o Down the Drain. Os WADs não vêm neste repositório.
 
 ## Som
 

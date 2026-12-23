@@ -34,7 +34,8 @@ Para mudar volume, mouse, teclas, janela ou gráficos, veja o [PERSONALIZAR.md](
 | `musica_wsl.c` | música do WAD tocada com a biblioteca do fluidsynth |
 
 No código original (`DOOM/`) entraram as funções de música, que vieram vazias, o
-alto detalhe em 640x400, o baixo detalhe (F5), mods com DeHackEd (`.deh`), a troca
+alto detalhe em 640x400, o baixo detalhe (F5), mods com DeHackEd (`.deh`), mods que
+trocam só algumas imagens, `-file` e `-deh` repetidos, a troca
 de arma na rodinha do mouse e correções de defeitos. As mudanças estão marcadas:
 
 ```

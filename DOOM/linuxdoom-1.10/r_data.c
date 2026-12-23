@@ -570,15 +570,20 @@ void R_InitFlats(void)
 void R_InitSpriteLumps(void)
 {
     int i;
+    int lump;
+    int size;
     patch_t *patch;
 
     firstspritelump = W_GetNumForName("S_START") + 1;
     lastspritelump = W_GetNumForName("S_END") - 1;
 
     numspritelumps = lastspritelump - firstspritelump + 1;
-    spritewidth = Z_Malloc(numspritelumps * 4, PU_STATIC, 0);
-    spriteoffset = Z_Malloc(numspritelumps * 4, PU_STATIC, 0);
-    spritetopoffset = Z_Malloc(numspritelumps * 4, PU_STATIC, 0);
+    // Julio-Rats: um WAD do -file pode trocar so algumas imagens, e elas ficam
+    //  depois do S_END. As tabelas iam so ate ele, e o jogo lia fora delas.
+    size = (numlumps - firstspritelump) * 4;
+    spritewidth = Z_Malloc(size, PU_STATIC, 0);
+    spriteoffset = Z_Malloc(size, PU_STATIC, 0);
+    spritetopoffset = Z_Malloc(size, PU_STATIC, 0);
 
     for (i = 0; i < numspritelumps; i++)
     {
@@ -589,6 +594,17 @@ void R_InitSpriteLumps(void)
         spritewidth[i] = SHORT(patch->width) << FRACBITS;
         spriteoffset[i] = SHORT(patch->leftoffset) << FRACBITS;
         spritetopoffset[i] = SHORT(patch->topoffset) << FRACBITS;
+
+        // Julio-Rats: mede tambem a imagem que entra no lugar desta
+        lump = W_GetNumForName(lumpinfo[firstspritelump + i].name);
+        if (lump > lastspritelump)
+        {
+            patch = W_CacheLumpNum(lump, PU_CACHE);
+            lump -= firstspritelump;
+            spritewidth[lump] = SHORT(patch->width) << FRACBITS;
+            spriteoffset[lump] = SHORT(patch->leftoffset) << FRACBITS;
+            spritetopoffset[lump] = SHORT(patch->topoffset) << FRACBITS;
+        }
     }
 }
 

@@ -212,6 +212,14 @@ O que cada parte faz:
 
 Para ir direto a uma fase, acrescente `-warp 1 -skill 4` no final.
 
+Para abrir um mod, acrescente os arquivos dele, `.wad` no `-file` e `.deh` no `-deh`:
+
+```bash
+DOOM_MOUSE_FD=3 DOOM_MENU_FD=4 DOOM_FULLSCREEN=1 LD_PRELOAD=../../wsl.so DISPLAY=:2 ./linux/linuxxdoom -grabmouse -file ../../wads/mod.wad -deh ../../wads/mod.deh
+```
+
+Veja mais em [Mods com DeHackEd](PERSONALIZAR.md#mods-com-dehacked-deh).
+
 ## 8. Fechar tudo (toda vez)
 
 ```bash

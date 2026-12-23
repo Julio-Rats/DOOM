@@ -56,7 +56,8 @@ DOOMWADDIR=/pasta/do/wad ./jogar.sh
 - **Windows:** abra o `jogar.bat`. Ele espera que a distribuição do WSL se chame `Ubuntu` (confira com `wsl -l`).
 - **Terminal do Ubuntu:** rode `./jogar.sh` nesta pasta.
 
-O script compila o que faltar. Para começar direto em uma fase: `./jogar.sh -warp 1 -skill 4`.
+O script compila o que faltar e abre o jogo em tela cheia. Para abrir em janela, use `-window`.
+Para começar direto em uma fase: `./jogar.sh -warp 1 -skill 4`.
 
 Para escolher o WAD, use `-iwad` com o caminho dele ou só o nome, se ele estiver na pasta dos WADs:
 

@@ -85,14 +85,15 @@ Xephyr :2 -ac -resizeable -screen 960x600x8 ...
 Troque só o `960x600`. O `x8` no fim são os 8 bits de cor, que o jogo exige. Múltiplos de
 640x400, como `1280x800`, deixam todos os pixels do mesmo tamanho.
 
-**Abrir em tela cheia:** use a opção `-fullscreen`, junto com as outras se quiser:
+**Tela cheia ou janela:** o jogo abre em tela cheia. Para abrir em janela, use a opção `-window`,
+junto com as outras se quiser:
 
 ```
-jogar.bat -fullscreen
-jogar.bat -fullscreen -iwad doomu
+jogar.bat -window
+jogar.bat -window -iwad doomu
 ```
 
-Para abrir sempre assim, acrescente a opção na linha do `jogar.bat`: `./jogar.sh -fullscreen %*`.
+Para abrir sempre em janela, acrescente a opção na linha do `jogar.bat`: `./jogar.sh -window %*`.
 
 ## Mods com DeHackEd (.deh)
 

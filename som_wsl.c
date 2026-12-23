@@ -26,6 +26,13 @@ static int windows;    // a saida e o som_win.cs?
 static int ready = -1; // por onde o som_win.cs avisa que esta pronto
 static long long opened;
 
+// roda antes do sndserver. Tirar o LD_PRELOAD evita que o pacat, de 64 bits,
+// tente carregar isto e reclame no terminal
+__attribute__((constructor)) static void init(void)
+{
+    unsetenv("LD_PRELOAD");
+}
+
 static long long now(void)
 {
     struct timespec t;

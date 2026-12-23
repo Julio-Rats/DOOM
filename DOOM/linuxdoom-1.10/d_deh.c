@@ -293,7 +293,7 @@ char *DEH_Format(char *s)
 
 static void DEH_Warning(char *msg, char *what)
 {
-    printf("DEH: %s, linha %i: %s '%s'\n", dehname, dehline, msg, what);
+    printf("DEH: %s, line %i: %s '%s'\n", dehname, dehline, msg, what);
 }
 
 static void DEH_ReplaceText(char *from, char *to)
@@ -306,7 +306,7 @@ static void DEH_ReplaceText(char *from, char *to)
         if (!strcmp(sprnames[i], from))
         {
             if (strlen(to) != 4)
-                DEH_Warning("sprite precisa de 4 letras", to);
+                DEH_Warning("sprite name must have 4 letters", to);
             else
             {
                 sprnames[i] = to;
@@ -319,7 +319,7 @@ static void DEH_ReplaceText(char *from, char *to)
         if (!strcmp(S_sfx[i].name, from))
         {
             if (strlen(to) > 6)
-                DEH_Warning("nome de som longo demais", to);
+                DEH_Warning("sound name too long", to);
             else
             {
                 S_sfx[i].name = to;
@@ -332,7 +332,7 @@ static void DEH_ReplaceText(char *from, char *to)
         if (!strcmp(S_music[i].name, from))
         {
             if (strlen(to) > 6)
-                DEH_Warning("nome de musica longo demais", to);
+                DEH_Warning("music name too long", to);
             else
             {
                 S_music[i].name = to;
@@ -365,7 +365,7 @@ static char *DEH_ParseText(char *line, char *p, char *end)
     if (sscanf(line, "%*s %i %i", &fromlen, &tolen) != 2 ||
         fromlen <= 0 || tolen < 0 || fromlen > end - p || tolen > end - p - fromlen)
     {
-        DEH_Warning("tamanho de texto invalido", line);
+        DEH_Warning("bad text length", line);
         return p;
     }
 
@@ -403,7 +403,7 @@ static void DEH_SetCheat(byte *seq, char *value)
         ;
     if (!len || len > old)
     {
-        DEH_Warning("codigo vazio ou maior que o original", value);
+        DEH_Warning("cheat empty or longer than the original", value);
         return;
     }
     dehchanges++;
@@ -430,7 +430,7 @@ static void DEH_SetField(dehblock_t *block, int num, char *name, char *text)
 
     if (!f->name)
     {
-        DEH_Warning("campo desconhecido", name);
+        DEH_Warning("unknown field", name);
         return;
     }
 
@@ -446,7 +446,7 @@ static void DEH_SetField(dehblock_t *block, int num, char *name, char *text)
     value = *text == '-' ? strtol(text, &end, 10) : strtoul(text, &end, 10);
     if (end == text || *end || errno)
     {
-        DEH_Warning("valor invalido", text);
+        DEH_Warning("bad value", text);
         return;
     }
 
@@ -456,13 +456,13 @@ static void DEH_SetField(dehblock_t *block, int num, char *name, char *text)
     {
         if (value != am_noammo && (value < 0 || value >= NUMAMMO))
         {
-            DEH_Warning("municao inexistente", text);
+            DEH_Warning("unknown ammo type", text);
             return;
         }
     }
     else if (limits[f->type] && (value < 0 || value >= limits[f->type]))
     {
-        DEH_Warning("numero fora da tabela", text);
+        DEH_Warning("number out of range", text);
         return;
     }
 
@@ -550,7 +550,7 @@ static void DEH_Parse(char *name, char *buf, int len)
             *eq++ = 0;
             num = atoi(eq);
             if (!strcasecmp(DEH_Trim(line), "Doom version") && (num < 16 || num > 21))
-                DEH_Warning("feito para outra versao do DOOM, pode dar errado:", DEH_Trim(eq));
+                DEH_Warning("made for another DOOM version, may not work:", DEH_Trim(eq));
             continue;
         }
         if (eq)
@@ -574,7 +574,7 @@ static void DEH_Parse(char *name, char *buf, int len)
             {
                 header = true;
                 if (p - 1 - line < 7)
-                    DEH_Warning("linha invalida", line);
+                    DEH_Warning("bad line", line);
                 else
                 {
                     p = DEH_ParseText(line, p, end);
@@ -594,7 +594,7 @@ static void DEH_Parse(char *name, char *buf, int len)
                     num = DEH_PointerFrame(line, num);
                 num -= b->first;
                 if (num < 0 || num >= b->count)
-                    DEH_Warning("numero fora da tabela", line);
+                    DEH_Warning("number out of range", line);
                 else
                     block = b;
                 continue;
@@ -605,11 +605,11 @@ static void DEH_Parse(char *name, char *buf, int len)
         {
             // os campos dele sao pulados ate o proximo bloco
             header = true;
-            DEH_Warning("nao suportado", line);
+            DEH_Warning("not supported", line);
         }
     }
 
-    printf("DEH: %s: %i mudancas\n", name, dehchanges);
+    printf("DEH: %s: %i changes\n", name, dehchanges);
 
     if (!keep)
         Z_Free(buf);

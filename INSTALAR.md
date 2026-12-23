@@ -80,6 +80,7 @@ O mesmo `jogar.sh` funciona, com os mesmos pacotes. O modo é escolhido sozinho:
 
 O WAD também fica nesta pasta, ou na do `DOOMWADDIR`.
 O mouse fica preso na janela do jogo. Trocar de janela solta; voltar prende de novo.
+Com o jogo em janela, abrir o menu (Esc) também solta, e fechar o menu prende.
 Para forçar o modo do mouse: `DOOM_MOUSE_MODE=wsl` ou `DOOM_MOUSE_MODE=linux`.
 
 Para levar a outro computador, copie esta pasta inteira ou clone este repositório e coloque o WAD.

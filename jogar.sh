@@ -92,7 +92,7 @@ elif mkdir -p $server && make -C ../sndserv \
       gcc -m32 -shared -fPIC -Wall ../../som_wsl.c -o "$atalhos/som.so" -ldl; }; then
     cat > "$atalhos/sndserver" <<FIM
 #!/bin/sh
-exec 3<&-
+exec 3<&- 4>&-
 LD_PRELOAD="$atalhos/som.so" exec "$(realpath $server)/sndserver" "\$@"
 FIM
     chmod +x "$atalhos/sndserver"
@@ -114,15 +114,22 @@ elif pactl info >/dev/null 2>&1; then
     gcc -O2 -Wall ../../musica_wsl.c -o "$atalhos/musserver" -l:libfluidsynth.so.3 || echo "Sem musica: erro ao compilar"
 fi
 
-# Prende o mouse na janela, pelo Windows (trocar de janela solta, voltar prende)
-command -v powershell.exe >/dev/null && exec 3< <(exec powershell.exe -NoProfile -Command \
-    "Add-Type -Path '$(wslpath -w ../../mouse_win.cs)'; [DoomMouse]::Run()" 2>/dev/null </dev/null)
+# Prende o mouse na janela, pelo Windows (trocar de janela ou abrir o menu solta).
+# O jogo le os movimentos no 3 e avisa do menu no 4
+if command -v powershell.exe >/dev/null; then
+    coproc MOUSE { exec powershell.exe -NoProfile -NonInteractive -Command \
+        "Add-Type -Path '$(wslpath -w ../../mouse_win.cs)'; [DoomMouse]::Run()" 2>/dev/null; }
+    # abre pelo /dev/fd: com o <& o bash fecharia os dois ao abrir o jogo
+    exec 3<"/dev/fd/${MOUSE[0]}" 4>"/dev/fd/${MOUSE[1]}"
+    # fecha as copias do bash: so ficam o 3 e o 4
+    eval "exec ${MOUSE[0]}<&- ${MOUSE[1]}>&-"
+fi
 
 # O jogo exige uma tela de 256 cores: o Xephyr fornece uma dentro de uma janela
 host=$DISPLAY
-Xephyr :2 -ac -resizeable -screen 960x600x8 -title DOOM >/dev/null 2>&1 3<&- &
+Xephyr :2 -ac -resizeable -screen 960x600x8 -title DOOM >/dev/null 2>&1 3<&- 4>&- &
 xephyr=$!
 trap 'kill $xephyr 2>/dev/null' EXIT
 for _ in $(seq 100); do grep -q 'X11-unix/X2$' /proc/net/unix && break; sleep 0.1; done
 
-DOOMWADDIR=$atalhos DOOM_MOUSE_FD=$([ -e /dev/fd/3 ] && echo 3 || echo -1) DOOM_HOST_DISPLAY=$host LD_PRELOAD=$lib.so DISPLAY=:2 ${DOOM_BIN:-./linux/linuxxdoom} -grabmouse "${args[@]}"
+DOOMWADDIR=$atalhos DOOM_MOUSE_FD=$([ -e /dev/fd/3 ] && echo 3 || echo -1) DOOM_MENU_FD=$([ -e /dev/fd/4 ] && echo 4 || echo -1) DOOM_HOST_DISPLAY=$host LD_PRELOAD=$lib.so DISPLAY=:2 ${DOOM_BIN:-./linux/linuxxdoom} -grabmouse "${args[@]}"

@@ -7,8 +7,9 @@
 CC=  gcc  # gcc or g++
 
 CFLAGS=-m32 -std=gnu89 -g -Wall -DNORMALUNIX -DLINUX # -DUSEASM 
-# Julio-Rats: exporta a sensibilidade do menu para o wsl.c
-LDFLAGS=-L/usr/X11R6/lib -Wl,--export-dynamic-symbol=mouseSensitivity
+# Julio-Rats: exporta a sensibilidade do menu, e se ele esta aberto, para o wsl.c
+LDFLAGS=-L/usr/X11R6/lib -Wl,--export-dynamic-symbol=mouseSensitivity \
+	-Wl,--export-dynamic-symbol=menuactive
 LIBS=-lXext -lX11 -lm
 
 # subdirectory for objects

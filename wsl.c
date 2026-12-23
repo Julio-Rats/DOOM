@@ -19,6 +19,10 @@
 // DOOM_MOUSE_MODE=wsl ou linux escolhe o modo a mao; sem ela, o modo vem do
 // /proc/version.
 //
+// Menu: com o jogo em janela, abrir o menu (Esc) solta o mouse e mostra a seta,
+// para dar para mover a janela. Fechar o menu prende de novo. O mouse_win.cs e
+// avisado por DOOM_MENU_FD. Em tela cheia o mouse continua preso.
+//
 // Tiro: o jogo le errado o botao esquerdo. Mover o mouse com ele pressionado
 // cancela o tiro, e solta-lo ainda conta como pressionado. Por isso o botao
 // tambem aciona a tecla de tiro padrao (Ctrl), e o evento de soltar e corrigido.
@@ -30,9 +34,12 @@
 #include <string.h>
 #include <sys/ipc.h>
 #include <sys/shm.h>
+#include <sys/stat.h>
 #include <unistd.h>
 #include <X11/Xlib.h>
+#include <X11/Xatom.h>
 #include <X11/Xutil.h>
+#include <X11/cursorfont.h>
 #include <X11/keysym.h>
 #include <X11/extensions/XShm.h>
 
@@ -46,14 +53,29 @@ static int started;      // lastx ja vale?
 static int ticked;       // comecou um novo tique?
 static int helper;       // o mouse_win.cs esta mandando os movimentos?
 static int captured;     // Linux sem WSL: o mouse esta preso na janela?
+static int released;     // o menu soltou o mouse?
 static Window game;      // janela do jogo
 static unsigned buttons; // botoes pressionados
 static int winw, winh;   // tamanho atual da janela
 
-// evita que os programas de 64 bits abertos pelo jogo tentem carregar isto
+// se o pipe nao chegou ate aqui, esquece o numero dele: o jogo o usaria para um
+// arquivo dele, como o WAD, e o mouse leria o WAD inteiro
+static void check_pipe(const char *name)
+{
+    char *s = getenv(name);
+    struct stat st;
+
+    if (s && (fstat(atoi(s), &st) || !S_ISFIFO(st.st_mode)))
+        unsetenv(name);
+}
+
+// roda antes do jogo. Tirar o LD_PRELOAD evita que os programas de 64 bits
+// abertos pelo jogo tentem carregar isto
 __attribute__((constructor)) static void init(void)
 {
     unsetenv("LD_PRELOAD");
+    check_pipe("DOOM_MOUSE_FD");
+    check_pipe("DOOM_MENU_FD");
 }
 
 static Window find(Display *d, Window w, const char *title)
@@ -80,6 +102,7 @@ static Window find(Display *d, Window w, const char *title)
 
 static Display *host; // tela do WSLg, onde fica a janela do Xephyr
 static Window hostwin;
+static Cursor hidden, arrow; // sem seta (jogando) e com seta (menu)
 
 // pede ao gerenciador de janelas para por o jogo em tela cheia, no monitor em que
 // a janela abriu. A imagem se ajusta sozinha ao novo tamanho (XShmPutImage).
@@ -118,12 +141,62 @@ static void init_host(void)
         return;
     memset(&black, 0, sizeof(black));
     bits = XCreateBitmapFromData(host, hostwin, dot, 16, 16);
-    XDefineCursor(host, hostwin,
-                  XCreatePixmapCursor(host, bits, bits, &black, &black, 0, 0));
+    hidden = XCreatePixmapCursor(host, bits, bits, &black, &black, 0, 0);
+    arrow = XCreateFontCursor(host, XC_left_ptr);
+    XDefineCursor(host, hostwin, hidden);
     XFreePixmap(host, bits);
     if (getenv("DOOM_FULLSCREEN"))
         fullscreen();
     XSync(host, False);
+}
+
+// a janela esta em tela cheia agora?
+static int is_fullscreen(void)
+{
+    Atom type, *state = NULL;
+    Atom full = XInternAtom(host, "_NET_WM_STATE_FULLSCREEN", False);
+    int format, found = 0;
+    unsigned long n = 0, left, i;
+
+    if (XGetWindowProperty(host, hostwin, XInternAtom(host, "_NET_WM_STATE", False),
+                           0, 64, False, XA_ATOM, &type, &format, &n, &left,
+                           (unsigned char **)&state) != Success || !state)
+        return 0;
+    if (type == XA_ATOM && format == 32)
+        for (i = 0; i < n; i++)
+            found |= state[i] == full;
+    XFree(state);
+    return found;
+}
+
+// solta o mouse quando o menu abre e prende quando ele fecha
+static void check_menu(void)
+{
+    static int *menu, tried, open;
+    char *fd = getenv("DOOM_MENU_FD");
+    int now;
+
+    if (!tried)
+    {
+        tried = 1;
+        menu = dlsym(RTLD_DEFAULT, "menuactive"); // variavel do jogo
+        if (!menu)
+            fprintf(stderr, "wsl.c: o jogo nao exporta menuactive, o menu nao "
+                            "solta o mouse (recompile com o Makefile)\n");
+    }
+    init_host();
+    if (!menu || !hostwin || !*menu == !open)
+        return;
+    open = !!*menu;
+    now = open && !is_fullscreen();
+    if (now == released)
+        return;
+    released = now;
+    XDefineCursor(host, hostwin, released ? arrow : hidden);
+    XFlush(host);
+    // se o mouse_win.cs ja fechou, a escrita so falha: o jogo ignora o SIGPIPE
+    if (fd && atoi(fd) >= 0 && write(atoi(fd), released ? "1" : "0", 1) != 1)
+        unsetenv("DOOM_MENU_FD");
 }
 
 // a janela do Xephyr esta em foco? (para nao girar com o jogo em segundo plano)
@@ -194,6 +267,7 @@ static void capture(void);
 static void read_pointer(void)
 {
     static int infocus; // a janela ja estava em foco?
+    static int menu;    // o menu soltou o mouse, que estava preso?
     Window root, child;
     XWindowAttributes a;
     int rx, ry, x, y;
@@ -205,13 +279,24 @@ static void read_pointer(void)
         captured = infocus = 0;
         return;
     }
+    if (released)
+    {
+        menu |= captured;
+        captured = infocus = 0;
+        return;
+    }
     if (!infocus)
     {
+        // o clique que fechou o menu ainda esta pressionado: espera soltar
+        if (menu && XQueryPointer(host, hostwin, &root, &child, &rx, &ry, &x, &y, &mask) &&
+            (mask & Button1Mask))
+            return;
         infocus = 1;
-        if (AUTO_CAPTURE &&
+        if ((AUTO_CAPTURE || menu) &&
             XQueryPointer(host, hostwin, &root, &child, &rx, &ry, &x, &y, &mask) &&
             !(mask & Button1Mask))
             capture();
+        menu = 0;
     }
     if (!captured || !XGetWindowAttributes(host, hostwin, &a) ||
         !XQueryPointer(host, hostwin, &root, &child, &rx, &ry, &x, &y, &mask))
@@ -228,7 +313,7 @@ static void capture(void)
     XWindowAttributes a;
 
     init_host();
-    if (captured || !hostwin || !XGetWindowAttributes(host, hostwin, &a))
+    if (captured || released || !hostwin || !XGetWindowAttributes(host, hostwin, &a))
         return;
     captured = 1;
     center_pointer(a.width, a.height);
@@ -389,7 +474,10 @@ int XPending(Display *d)
     if (ticked)
     {
         ticked = 0;
+        check_menu();
         read_helper();
+        if (released) // a seta solta nao mexe no menu
+            sumx = 0;
         sumx = scale(sumx);
         if (sumx)
         {

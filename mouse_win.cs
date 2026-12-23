@@ -2,8 +2,9 @@
 // centro da janela do jogo sempre que ela esta ativa. Trocar de janela (Alt+Tab ou
 // tecla Windows) solta, e voltar prende de novo. Voltar com um clique na barra de
 // titulo nao prende, para dar para mover ou fechar a janela; um clique na imagem
-// prende. O Esc nao solta, porque e o menu do jogo. Cada movimento sai como uma
-// linha "dx dy" na saida padrao, que o wsl.c le.
+// prende. Com o jogo em janela, o menu (Esc) tambem solta, e fechar o menu prende:
+// o wsl.c avisa pela entrada padrao, com "1" (solta) ou "0" (prende). Cada
+// movimento sai como uma linha "dx dy" na saida padrao, que o wsl.c le.
 using System;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
@@ -30,6 +31,17 @@ public static class DoomMouse
     const bool Auto = true;     // prende sozinho? false: so com clique
     const int TitleBar = 80;    // topo da janela: o clique ali nao captura
 
+    static volatile bool menu;  // o menu do jogo soltou o mouse?
+
+    static void ReadMenu()
+    {
+        var input = Console.OpenStandardInput();
+        int c;
+        while ((c = input.ReadByte()) >= 0)
+            if (c == '0' || c == '1') menu = c == '1';
+        menu = false;
+    }
+
     static bool IsDoom(IntPtr w)
     {
         var title = new StringBuilder(64);
@@ -55,6 +67,10 @@ public static class DoomMouse
         IntPtr last = IntPtr.Zero;
         var alive = Stopwatch.StartNew();
 
+        var reader = new Thread(ReadMenu);
+        reader.IsBackground = true;
+        reader.Start();
+
         SetProcessDPIAware();
         // le o mouse a cada 1 ms, e nao a cada 5 ou mais: o giro fica mais regular
         timeBeginPeriod(1);
@@ -78,6 +94,13 @@ public static class DoomMouse
                 bool clicked = down && !wasDown;
                 wasDown = down;
                 if (!doom) { captured = false; continue; }
+                if (menu)
+                {
+                    // ao fechar o menu, prende de novo
+                    enter = Auto || enter || captured;
+                    captured = false;
+                    continue;
+                }
 
                 Rect r;
                 Point p;
@@ -96,7 +119,7 @@ public static class DoomMouse
                     SetCursorPos(x, y);
                     Send(p.x - x, p.y - y);
                 }
-                else if (enter || (clicked && p.x > r.left && p.x < r.right
+                else if ((enter && !down) || (clicked && p.x > r.left && p.x < r.right
                                    && p.y > r.top + TitleBar && p.y < r.bottom))
                 {
                     enter = false;

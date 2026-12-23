@@ -119,8 +119,8 @@ jogar.bat -iwad .\wads\doom2.wad -file .\wads\mod.wad -deh .\wads\mod.deh
 - **Músicas:** o `musica_wsl.c` toca os dois formatos que os mods usam, MUS e MIDI.
 - **Efeitos sonoros:** o servidor de som (`DOOM/sndserv`) também lê os WADs do `-file` e ajusta
   sons gravados em outra velocidade.
-- **Saves:** abra o save com o mesmo mod em que ele foi feito. Os saves de todos os mods ficam na
-  mesma pasta: use um espaço diferente para cada um, para não apagar o de outro.
+- **Saves:** pelo `jogar.bat` e pelo `jogar.sh`, cada combinação de WAD e mods tem a sua pasta de
+  saves, então um mod não apaga o save de outro. Veja [onde ficam os saves](#saves).
 - **Onde fica:** `d_deh.c`. O arquivo é lido uma vez, na abertura, e os valores vão direto para as
   tabelas do jogo.
 
@@ -265,5 +265,18 @@ Não têm ajuste, mas mudam o comportamento de 1997:
 | Sons gravados fora de 11025 Hz (super shotgun, item reaparecendo) | saíam lentos e graves | velocidade certa | `sndserv/wadread.c` |
 | Limites da visão 3D | 256 paredes, 128 planos | 512 e 256 | `r_defs.h`, `r_plane.c` |
 
-Os saves (`doomsav0.dsg` a `doomsav5.dsg`) ficam em `DOOM/linuxdoom-1.10` e são os mesmos para
-todos os WADs. Carregue cada save com o WAD em que ele foi feito.
+<a id="saves"></a>
+Os saves (`doomsav0.dsg` a `doomsav5.dsg`) ficam na pasta `saves`, separados por WAD e mods. O nome
+da pasta é o WAD do jogo mais os arquivos dos mods, por exemplo:
+
+| Como o jogo foi aberto | Pasta dos saves |
+|---|---|
+| sem mod | `saves/doom2` |
+| `-iwad doomu` | `saves/doomu` |
+| `-file DRN.wad DRN_MUS.wad -deh DRN.deh` | `saves/doom2+drn+drn_mus` |
+
+- A ordem dos arquivos não importa, mas acrescentar ou tirar um arquivo muda a pasta.
+- **Saves antigos** estão em `DOOM/linuxdoom-1.10`. Para usar um deles, copie para a pasta do mod em
+  que ele foi feito.
+- **Pelo comando direto**, sem o `jogar.sh`, o jogo continua gravando na pasta em que você está,
+  sem separar por mod.

@@ -4,6 +4,7 @@
 # Abre em tela cheia. Para abrir em janela: ./jogar.sh -window
 # Mods: ./jogar.sh -file mod.wad  ou  ./jogar.sh -file mod.wad -deh mod.deh
 # WADs: na pasta do DOOMWADDIR, se ele estiver definido, ou aqui, junto do jogar.sh
+# Saves: na pasta saves, separados por WAD e mod
 raiz=$(realpath "$(dirname "$0")")
 nomes="doom2f doom2 plutonia tnt doomu doom doom1" # os unicos que o jogo reconhece
 
@@ -11,6 +12,7 @@ nomes="doom2f doom2 plutonia tnt doomu doom doom1" # os unicos que o jogo reconh
 # conhece a opcao, entao ela sai da lista; o resto vai para o jogo
 iwad=
 args=()
+mods=() # nomes dos arquivos dos mods, para separar os saves
 export DOOM_FULLSCREEN=1 # quem faz e o wsl.c
 
 # caminho do Windows (C:\pasta\x.wad ou .\x.wad) para o do Linux
@@ -40,6 +42,8 @@ while [ $# -gt 0 ]; do
         if [[ ${1,,} == *.wad || ${1,,} == *.deh ]]; then
             arg=$(caminho "$1")
             [ -f "$arg" ] && arg=$(realpath "$arg") || { echo "Arquivo nao encontrado: $1"; exit 1; }
+            mod=$(basename "${arg,,}")
+            mods+=("${mod%.*}")
         fi
         args+=("$arg")
     fi
@@ -128,6 +132,15 @@ if command -v powershell.exe >/dev/null; then
     eval "exec ${MOUSE[0]}<&- ${MOUSE[1]}>&-"
 fi
 
+# Saves: o jogo grava na pasta em que ele abre. Cada combinacao de WAD e mods tem a
+# sua, como saves/doom2+drn+drn_mus, para um mod nao apagar o save de outro. A ordem
+# dos arquivos nao importa, e mod.wad com mod.deh conta como um nome so.
+# A pasta fica a dois niveis da raiz, como a do codigo: o caminho do wsl.so e o mesmo
+jogo=$(realpath "${DOOM_BIN:-./linux/linuxxdoom}")
+for base in $nomes; do [ -e "$atalhos/$base.wad" ] && break; done # o que o jogo vai usar
+saves="$raiz/saves/$(printf '%s\n' "$base" "$([ ${#mods[@]} -gt 0 ] && printf '%s\n' "${mods[@]}" | sort -u)" | sed '/^$/d' | paste -sd+)"
+mkdir -p "$saves" && cd "$saves" || exit 1
+
 # O jogo exige uma tela de 256 cores: o Xephyr fornece uma dentro de uma janela
 host=$DISPLAY
 Xephyr :2 -ac -resizeable -screen 960x600x8 -title DOOM >/dev/null 2>&1 3<&- 4>&- &
@@ -135,4 +148,4 @@ xephyr=$!
 trap 'kill $xephyr 2>/dev/null' EXIT
 for _ in $(seq 100); do grep -q 'X11-unix/X2$' /proc/net/unix && break; sleep 0.1; done
 
-DOOMWADDIR=$atalhos DOOM_MOUSE_FD=$([ -e /dev/fd/3 ] && echo 3 || echo -1) DOOM_MENU_FD=$([ -e /dev/fd/4 ] && echo 4 || echo -1) DOOM_HOST_DISPLAY=$host LD_PRELOAD=$lib.so DISPLAY=:2 ${DOOM_BIN:-./linux/linuxxdoom} -grabmouse "${args[@]}"
+DOOMWADDIR=$atalhos DOOM_MOUSE_FD=$([ -e /dev/fd/3 ] && echo 3 || echo -1) DOOM_MENU_FD=$([ -e /dev/fd/4 ] && echo 4 || echo -1) DOOM_HOST_DISPLAY=$host LD_PRELOAD=$lib.so DISPLAY=:2 "$jogo" -grabmouse "${args[@]}"

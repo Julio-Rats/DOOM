@@ -15,6 +15,11 @@ Veja o [INSTALAR.md](INSTALAR.md): pacotes, onde colocar o WAD e como abrir.
 
 O WAD (`doom2.wad`, `doom.wad` etc.) não vem junto: use o seu.
 
+Para rodar o `linuxdoom` direto, sem o `jogar.sh`, com cada comando explicado:
+
+- **Linux puro:** [RODAR-LINUX.md](RODAR-LINUX.md)
+- **Dentro do WSL:** [RODAR-WSL.md](RODAR-WSL.md)
+
 Para mudar volume, mouse, teclas, janela ou gráficos, veja o [PERSONALIZAR.md](PERSONALIZAR.md).
 
 ## O que foi feito

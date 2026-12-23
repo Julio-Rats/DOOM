@@ -903,8 +903,11 @@ void D_DoomMain(void)
         // the parms after p are wadfile/lump names,
         // until end of parms or another - preceded parm
         modifiedgame = true; // homebrew levels
-        while (++p != myargc && myargv[p][0] != '-')
-            D_AddFile(myargv[p]);
+        // Julio-Rats: aceita o -file repetido, antes so o primeiro valia
+        for (; p < myargc; p++)
+            if (!strcasecmp(myargv[p], "-file"))
+                while (p + 1 < myargc && myargv[p + 1][0] != '-')
+                    D_AddFile(myargv[++p]);
     }
 
     p = M_CheckParm("-playdemo");

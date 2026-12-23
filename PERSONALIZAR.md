@@ -106,6 +106,9 @@ jogar.bat -iwad .\wads\doom2.wad -file .\wads\mod.wad -deh .\wads\mod.deh
 
 - **Dentro do WAD:** se o WAD do `-file` traz um `DEHACKED`, ele é aplicado sozinho.
 - **`-deh`:** aplica os arquivos indicados (aceita vários) e ignora o `DEHACKED` do WAD.
+- **Mais de um arquivo:** liste todos depois da opção ou repita a opção. `-file a.wad b.wad` e
+  `-file a.wad -file b.wad` dão no mesmo, e o `-deh` também. Se dois mudam a mesma coisa, vale o último.
+- **Cada tipo na sua opção:** um `.deh` no `-file` não tem efeito, use o `-deh`.
 - **Sem mod:** nada é lido.
 - **No terminal:** aparece quantas mudanças foram aplicadas e a linha de cada problema.
 - **O que aceita:** o formato clássico (`Thing`, `Frame`, `Pointer`, `Sound`, `Ammo`, `Weapon`, `Misc`,

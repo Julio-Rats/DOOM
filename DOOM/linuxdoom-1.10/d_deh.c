@@ -654,8 +654,10 @@ void DEH_Init(void)
 
     if (p)
     {
-        while (++p < myargc && myargv[p][0] != '-')
-            DEH_LoadFile(myargv[p]);
+        for (; p < myargc; p++) // o -deh pode se repetir
+            if (!strcasecmp(myargv[p], "-deh"))
+                while (p + 1 < myargc && myargv[p + 1][0] != '-')
+                    DEH_LoadFile(myargv[++p]);
     }
     else
         for (i = 0; i < numlumps; i++)

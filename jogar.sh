@@ -91,7 +91,17 @@ ls "$atalhos"/*.wad >/dev/null 2>&1 ||
 # Som: servidor original (sndserv) com a saida no PulseAudio. So liga se o audio
 # responder, porque o jogo fecha se o servidor de som cair.
 server=../sndserv/linux
-if ! pactl info >/dev/null 2>&1; then
+# Com o WSL recem-ligado, o audio demora alguns segundos para responder: espera ate 10
+audio=
+SECONDS=0
+if command -v pactl >/dev/null; then
+    for _ in $(seq 20); do
+        timeout 2 pactl info >/dev/null 2>&1 && { audio=1; break; }
+        [ $SECONDS -ge 10 ] && break
+        sleep 0.5
+    done
+fi
+if [ -z "$audio" ]; then
     echo "Sem som: instale com 'sudo apt install pulseaudio-utils' ou verifique o audio"
 elif mkdir -p $server && make -C ../sndserv \
         CFLAGS="-O -w -m32 -std=gnu89 -include errno.h -DNORMALUNIX -DLINUX" >/dev/null 2>&1 &&
@@ -117,7 +127,7 @@ done
 export DOOM_SF2
 if ! command -v fluidsynth >/dev/null || [ -z "$DOOM_SF2" ]; then
     echo "Sem musica: instale com 'sudo apt install --no-install-recommends fluidsynth timgm6mb-soundfont'"
-elif pactl info >/dev/null 2>&1; then
+elif [ -n "$audio" ]; then
     gcc -O2 -Wall ../../musica_wsl.c -o "$atalhos/musserver" -l:libfluidsynth.so.3 || echo "Sem musica: erro ao compilar"
 fi
 

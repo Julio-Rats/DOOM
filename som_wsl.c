@@ -154,7 +154,7 @@ ssize_t write(int fd, const void *data, size_t size)
     static short out[4096];
     const short *in = data;
     size_t i;
-    int waiting, sample;
+    int waiting, sample, tries;
 
     if (!real)
         real = (ssize_t (*)(int, const void *, size_t))dlsym(RTLD_NEXT, "write");
@@ -205,9 +205,14 @@ ssize_t write(int fd, const void *data, size_t size)
             fall_back(); // o som_win.cs fechou
         }
     }
-    // so manda mais quando o pacat ja leu tudo, para o som nao atrasar
-    while (!ioctl(fd, FIONREAD, &waiting) && waiting > 0)
+    // so manda mais quando o pacat ja leu tudo, para o som nao atrasar. Se o
+    // PulseAudio travar, o pacat nao le mais: descarta o bloco depois de 200 ms
+    for (tries = 0; !ioctl(fd, FIONREAD, &waiting) && waiting > 0; tries++)
+    {
+        if (tries == 100)
+            return size;
         usleep(2000);
+    }
     // se o pacat fechar, segue sem som no mesmo ritmo
     if (real(fd, out, size) < 0)
         usleep(size / 4 * 1000000LL / 11025);

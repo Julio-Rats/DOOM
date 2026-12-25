@@ -88,9 +88,12 @@ fi
 ls "$atalhos"/*.wad >/dev/null 2>&1 ||
     { echo "Nenhum WAD em '$wads': coloque o WAD nessa pasta, defina o DOOMWADDIR ou use -iwad"; exit 1; }
 
-# Som: servidor original (sndserv) com a saida no PulseAudio. So liga se o audio
-# responder, porque o jogo fecha se o servidor de som cair.
+# Som: servidor original (sndserv). No WSL, os efeitos vao direto para o Windows
+# (som_win.cs), sem o atraso do audio do WSL, e tocam mesmo se o PulseAudio travar.
+# Sem o powershell.exe, saem pelo pacat. A musica sempre sai pelo PulseAudio.
 server=../sndserv/linux
+som_win=
+command -v powershell.exe >/dev/null && som_win=$(wslpath -w ../../som_win.cs)
 # Com o WSL recem-ligado, o audio demora alguns segundos para responder: espera ate 10
 audio=
 SECONDS=0
@@ -102,7 +105,17 @@ if command -v pactl >/dev/null; then
     done
 fi
 if [ -z "$audio" ]; then
-    echo "Sem som: instale com 'sudo apt install pulseaudio-utils' ou verifique o audio"
+    [ -n "$som_win" ] && falta="Sem musica" || falta="Sem som"
+    if ! command -v pactl >/dev/null; then
+        echo "$falta: instale com 'sudo apt install pulseaudio-utils'"
+    elif [ -n "$som_win" ]; then
+        echo "$falta: o audio do WSL nao responde. Para voltar, feche o jogo e rode 'wsl --shutdown' no PowerShell"
+    else
+        echo "$falta: o PulseAudio ou PipeWire nao responde"
+    fi
+fi
+if [ -z "$audio$som_win" ]; then
+    : # nao ha por onde tocar os efeitos
 elif mkdir -p $server && make -C ../sndserv \
         CFLAGS="-O -w -m32 -std=gnu89 -include errno.h -DNORMALUNIX -DLINUX" >/dev/null 2>&1 &&
     { [ "$atalhos/som.so" -nt ../../som_wsl.c ] ||
@@ -113,9 +126,7 @@ exec 3<&- 4>&-
 LD_PRELOAD="$atalhos/som.so" exec "$(realpath $server)/sndserver" "\$@"
 FIM
     chmod +x "$atalhos/sndserver"
-    # No WSL, os efeitos vao direto para o Windows (som_win.cs), sem o atraso do
-    # audio do WSL. Sem o powershell.exe, saem pelo pacat.
-    command -v powershell.exe >/dev/null && export DOOM_SOM_WIN="$(wslpath -w ../../som_win.cs)"
+    [ -n "$som_win" ] && export DOOM_SOM_WIN="$som_win"
 else
     echo "Sem som: erro ao compilar o sndserv"
 fi

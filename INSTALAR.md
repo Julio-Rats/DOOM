@@ -28,7 +28,7 @@ A primeira linha é necessária porque o jogo é compilado em 32 bits.
 | `fluidsynth` | música |
 | `timgm6mb-soundfont` | instrumentos da música |
 
-Sem `pulseaudio-utils`, o jogo abre mudo. Sem os dois últimos, abre sem música.
+Sem `pulseaudio-utils`, o jogo abre sem música no WSL e mudo no Ubuntu. Sem os dois últimos, abre sem música.
 
 Para conferir:
 

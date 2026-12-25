@@ -110,7 +110,7 @@ void P_InitSwitchList(void)
 
     episode = 1;
 
-    if (gamemode == registered)
+    if (gamemode == registered || gamemode == retail) // Julio-Rats: faltava o retail (doomu.wad)
         episode = 2;
     else if (gamemode == commercial)
         episode = 3;

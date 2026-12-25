@@ -151,9 +151,18 @@ for base in $nomes; do [ -e "$atalhos/$base.wad" ] && break; done # o que o jogo
 saves="$raiz/saves/$(printf '%s\n' "$base" "$([ ${#mods[@]} -gt 0 ] && printf '%s\n' "${mods[@]}" | sort -u)" | sed '/^$/d' | paste -sd+)"
 mkdir -p "$saves" && cd "$saves" || exit 1
 
+# O WSL recem-ligado passa alguns segundos com um monitor de tamanho 0x0, ate o Windows
+# se conectar. Abrir em tela cheia antes disso pode derrubar as janelas do WSL, e o jogo
+# fecha com "X connection to :2 broken". Espera ate 15 segundos pela conexao
+tela=/mnt/wslg/weston.log
+if [ -r $tela ]; then
+    for _ in $(seq 75); do grep -q 'Translated workarea' $tela && break; sleep 0.2; done
+fi
+
 # O jogo exige uma tela de 256 cores: o Xephyr fornece uma dentro de uma janela
 host=$DISPLAY
-Xephyr :2 -ac -resizeable -screen 960x600x8 -title DOOM >/dev/null 2>&1 3<&- 4>&- &
+# setpriv: se o jogar.sh for morto a forca, o trap nao roda e a janela ficaria aberta
+setpriv --pdeathsig TERM Xephyr :2 -ac -resizeable -screen 960x600x8 -title DOOM >/dev/null 2>&1 3<&- 4>&- &
 xephyr=$!
 trap 'kill $xephyr 2>/dev/null' EXIT
 for _ in $(seq 100); do grep -q 'X11-unix/X2$' /proc/net/unix && break; sleep 0.1; done

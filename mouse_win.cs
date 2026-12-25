@@ -39,7 +39,9 @@ public static class DoomMouse
         int c;
         while ((c = input.ReadByte()) >= 0)
             if (c == '0' || c == '1') menu = c == '1';
-        menu = false;
+        // a entrada fechou: o jogo acabou. So a falha do Send nao basta, porque se o
+        // wsl.exe for encerrado a forca ela nao vem, e o programa ficaria aberto
+        Environment.Exit(0);
     }
 
     static bool IsDoom(IntPtr w)

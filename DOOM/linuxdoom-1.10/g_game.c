@@ -1380,6 +1380,7 @@ void G_InitNew(skill_t skill,
                int map)
 {
     int i;
+    static boolean fastmonsters;
 
     if (paused)
     {
@@ -1425,16 +1426,20 @@ void G_InitNew(skill_t skill,
     else
         respawnmonsters = false;
 
-    if (fastparm || (skill == sk_nightmare && gameskill != sk_nightmare))
+    // Julio-Rats: cortava pela metade a cada vez, e so devolvia ao sair do Nightmare. Um demo
+    // com -fast, repetindo na tela de titulo, ia ate o zero e travava o jogo
+    if ((fastparm || skill == sk_nightmare) && !fastmonsters)
     {
+        fastmonsters = true;
         for (i = S_SARG_RUN1; i <= S_SARG_PAIN2; i++)
             states[i].tics >>= 1;
         mobjinfo[MT_BRUISERSHOT].speed = 20 * FRACUNIT;
         mobjinfo[MT_HEADSHOT].speed = 20 * FRACUNIT;
         mobjinfo[MT_TROOPSHOT].speed = 20 * FRACUNIT;
     }
-    else if (skill != sk_nightmare && gameskill == sk_nightmare)
+    else if (!fastparm && skill != sk_nightmare && fastmonsters)
     {
+        fastmonsters = false;
         for (i = S_SARG_RUN1; i <= S_SARG_PAIN2; i++)
             states[i].tics <<= 1;
         mobjinfo[MT_BRUISERSHOT].speed = 15 * FRACUNIT;

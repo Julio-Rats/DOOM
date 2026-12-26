@@ -1643,6 +1643,7 @@ void M_Drawer(void)
                     memset(string, 0, 40);
                     strncpy(string, messageString + start, i < 39 ? i : 39); // Julio-Rats: o texto do .deh pode ser maior
                     start += i + 1;
+                    i = -1; // Julio-Rats: a linha sumia se tivesse o tamanho do resto do texto
                     break;
                 }
 

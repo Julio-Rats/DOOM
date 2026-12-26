@@ -489,6 +489,10 @@ int EV_BuildStairs(line_t *line,
         floor->speed = speed;
         height = sec->floorheight + stairsize;
         floor->floordestheight = height;
+        // Julio-Rats: estes dois ficavam com lixo da memoria, e a escada podia agir diferente
+        // a cada vez. Com 10 no crush, ela machuca quem fica preso, como na 1.9
+        floor->type = lowerFloor;
+        floor->crush = 10;
 
         texture = sec->floorpic;
 
@@ -532,6 +536,8 @@ int EV_BuildStairs(line_t *line,
                 floor->sector = sec;
                 floor->speed = speed;
                 floor->floordestheight = height;
+                floor->type = lowerFloor; // Julio-Rats: idem
+                floor->crush = 10;
                 ok = 1;
                 break;
             }

@@ -269,6 +269,11 @@ Não têm ajuste, mas mudam o comportamento de 1997:
 | Demos da tela de título | "Demo is from a different game version!", e eram pulados: os dos WADs são da 1.9, e este código é a 1.10 | tocam, com as regras da 1.9 em que a gravação depende delas | `g_game.c`, `p_mobj.c`, `p_telept.c`, `p_enemy.c`, `doomstat.h`, `d_main.c` |
 | Mod com o demo vazio | podia fechar o jogo | o demo é pulado | `g_game.c` |
 | Carregar save durante um demo | recusava em demo de rede, e a partida herdava opções do demo, como sem monstros | carrega normalmente | `g_game.c`, `m_menu.c` |
+| `-fast` | acelerava os demônios de novo a cada início de jogo, até travar | acelera uma vez e volta ao normal | `g_game.c` |
+| Escadas que sobem | dois valores ficavam com lixo da memória | valores fixos, com o efeito da 1.9 | `p_floor.c` |
+| Lista de imagens dos objetos (sprites) | não tinha marca de fim: compilado com otimização, o jogo fechava ao abrir | tem a marca | `info.c`, `info.h` |
+| Tamanho das paredes na tela | em ângulos raros, lia fora da tabela de senos | lê sempre dentro | `r_main.c` |
+| Mensagens do menu | uma linha sumia se tivesse o tamanho do resto do texto | aparece | `m_menu.c` |
 | Limites da visão 3D | 256 paredes, 128 planos | 512 e 256 | `r_defs.h`, `r_plane.c` |
 
 <a id="saves"></a>

@@ -90,6 +90,7 @@ boolean devparm;     // started game with -devparm
 boolean nomonsters;  // checkparm of -nomonsters
 boolean respawnparm; // checkparm of -respawn
 boolean fastparm;    // checkparm of -fast
+boolean coop;        // Julio-Rats: ver o doomstat.h
 
 boolean drone;
 
@@ -777,6 +778,8 @@ void D_DoomMain(void)
         deathmatch = 2;
     else if (M_CheckParm("-deathmatch"))
         deathmatch = 1;
+    else
+        coop = M_CheckParm("-coop") > 0; // Julio-Rats
 
     switch (gamemode)
     {

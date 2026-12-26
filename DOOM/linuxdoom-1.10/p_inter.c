@@ -744,6 +744,11 @@ void P_DamageMobj(mobj_t *target,
     if (target->health <= 0)
         return;
 
+    // Julio-Rats: com -coop, o tiro de um jogador nao machuca nem empurra os outros. Barril
+    // continua, e teleportar em cima (10000) tambem, senao os dois ficariam presos
+    if (coop && target->player && source && source->player && source->player != target->player && inflictor->type != MT_BARREL && damage < 1000)
+        return;
+
     if (target->flags & MF_SKULLFLY)
     {
         target->momx = target->momy = target->momz = 0;

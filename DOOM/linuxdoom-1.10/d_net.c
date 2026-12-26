@@ -478,6 +478,9 @@ void D_ArbitrateNetStart(void)
                     I_Error("Different DOOM versions cannot play a net game!");
                 startskill = netbuffer->retransmitfrom & 15;
                 deathmatch = (netbuffer->retransmitfrom & 0xc0) >> 6;
+                coop = deathmatch == 3; // Julio-Rats: o deathmatch so vai ate 2
+                if (coop)
+                    deathmatch = 0;
                 nomonsters = (netbuffer->retransmitfrom & 0x20) > 0;
                 respawnparm = (netbuffer->retransmitfrom & 0x10) > 0;
                 startmap = netbuffer->starttic & 0x3f;
@@ -498,6 +501,8 @@ void D_ArbitrateNetStart(void)
                 netbuffer->retransmitfrom = startskill;
                 if (deathmatch)
                     netbuffer->retransmitfrom |= (deathmatch << 6);
+                else if (coop) // Julio-Rats: todos seguem a opcao do jogador 1
+                    netbuffer->retransmitfrom |= 0xc0;
                 if (nomonsters)
                     netbuffer->retransmitfrom |= 0x20;
                 if (respawnparm)

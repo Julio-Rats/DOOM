@@ -676,7 +676,8 @@ ST_Responder(event_t *ev)
         }
 
         // 'clev' change-level cheat
-        if (cht_CheckCheat(&cheat_clev, ev->data1))
+        // Julio-Rats: em rede nao, so quem digitou trocava de fase, e o jogo fechava
+        if (!netgame && cht_CheckCheat(&cheat_clev, ev->data1))
         {
             char buf[3];
             int epsd;

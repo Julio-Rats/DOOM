@@ -257,6 +257,7 @@ Não têm ajuste, mas mudam o comportamento de 1997:
 | F1 no Ultimate Doom | mostrava os créditos | mostra a ajuda | `m_menu.c` |
 | `idclev` no Doom 2 | não fazia nada | troca de fase (`idclev01` a `idclev32`) | `st_stuff.c` |
 | `idclev` com fase que não existe | não fazia nada ou podia fechar o jogo | "IMPOSSIBLE SELECTION" | `st_stuff.c` |
+| `idclev` em rede | só quem digitou trocava de fase, e o jogo fechava | não faz nada, como os outros códigos | `st_stuff.c` |
 | `idmus` com número errado | fechava o jogo | "IMPOSSIBLE SELECTION" | `st_stuff.c` |
 | Jogador no canto exato de uma parede | podia fechar o jogo | funciona | `r_main.c` |
 | Uso do processador | ocupava um núcleo inteiro, mesmo parado | descansa entre um quadro e outro (perto de 14% de um núcleo) | `d_net.c`, `d_main.c` |

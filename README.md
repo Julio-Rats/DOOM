@@ -27,26 +27,28 @@ Para mudar volume, mouse, teclas, janela ou gráficos, veja o [PERSONALIZAR.md](
 De 2 a 4 jogadores, em rede. O número depois do `-net` é o do jogador, e em seguida vêm os endereços
 dos outros. Todos precisam da mesma versão do jogo e dos mesmos WADs e `.deh`.
 
+Os exemplos são do Windows. No Ubuntu, troque `jogar.bat` por `./jogar.sh`.
+
 **Em computadores diferentes:**
 
 ```
-./jogar.sh -net 1 192.168.0.20 -warp 1 -skill 4 -coop     (no 192.168.0.10)
-./jogar.sh -net 2 192.168.0.10                            (no 192.168.0.20)
+jogar.bat -net 1 192.168.0.20 -warp 1 -skill 4 -coop     (no 192.168.0.10)
+jogar.bat -net 2 192.168.0.10                            (no 192.168.0.20)
 ```
 
 **Dois jogos no mesmo computador**, cada um em um terminal:
 
 ```
-./jogar.sh -window -port 5029 -net 1 127.0.0.1:5030 -warp 1 -skill 4 -coop
-./jogar.sh -window -port 5030 -net 2 127.0.0.1:5029
+jogar.bat -window -port 5029 -net 1 127.0.0.1:5030 -warp 1 -skill 4 -coop
+jogar.bat -window -port 5030 -net 2 127.0.0.1:5029
 ```
 
 **Com 3 jogadores**, cada um lista os outros dois. Com 4, os outros três:
 
 ```
-./jogar.sh -net 1 192.168.0.20 192.168.0.30 -warp 1 -skill 4 -coop     (no 192.168.0.10)
-./jogar.sh -net 2 192.168.0.10 192.168.0.30                            (no 192.168.0.20)
-./jogar.sh -net 3 192.168.0.10 192.168.0.20                            (no 192.168.0.30)
+jogar.bat -net 1 192.168.0.20 192.168.0.30 -warp 1 -skill 4 -coop     (no 192.168.0.10)
+jogar.bat -net 2 192.168.0.10 192.168.0.30                            (no 192.168.0.20)
+jogar.bat -net 3 192.168.0.10 192.168.0.20                            (no 192.168.0.30)
 ```
 
 - **Quantos jogadores:** o jogo espera a quantidade de endereços que você passar, e só começa com todos.
@@ -107,7 +109,7 @@ mas ainda não foi testado aqui: até agora só jogamos entre cópias no mesmo c
 
 ## Parâmetros
 
-Valem no `jogar.sh` e no `jogar.bat`, em qualquer ordem. Exemplo: `./jogar.sh -iwad doomu -warp 1 3 -skill 4`
+Valem no `jogar.sh` e no `jogar.bat`, em qualquer ordem. Exemplo: `jogar.bat -iwad doomu -warp 1 3 -skill 4`
 
 **Abrir o jogo**
 

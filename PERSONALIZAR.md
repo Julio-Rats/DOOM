@@ -277,6 +277,7 @@ Não têm ajuste, mas mudam o comportamento de 1997:
 | Fim de fase no cooperativo em rede | fechava o jogo: "WIOBJ not found" | mostra o resultado da fase | `wi_stuff.c` |
 | Dois jogadores no mesmo IP | não dava: a porta era uma só, e o jogador era reconhecido só pelo IP | aceita `IP:porta` | `i_net.c` |
 | Chat em rede | usava o teclado francês, trocando letras como A e Q | letras certas | `hu_stuff.c` |
+| Mensagem privada em rede | chegava igual à enviada para todos | mostra `(private)` depois do nome | `hu_stuff.c` |
 | Mensagens do menu | uma linha sumia se tivesse o tamanho do resto do texto | aparece | `m_menu.c` |
 | Limites da visão 3D | 256 paredes, 128 planos | 512 e 256 | `r_defs.h`, `r_plane.c` |
 

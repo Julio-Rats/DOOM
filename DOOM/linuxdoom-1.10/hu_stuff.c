@@ -24,6 +24,8 @@ static const char
     rcsid[] = "$Id: hu_stuff.c,v 1.4 1997/02/03 16:47:52 b1 Exp $";
 
 #include <ctype.h>
+#include <string.h> // Julio-Rats
+#include <stdio.h> // Julio-Rats
 
 #include "doomdef.h"
 
@@ -535,9 +537,17 @@ void HU_Ticker(void)
                     {
                         if (w_inputbuffer[i].l.len && (chat_dest[i] == consoleplayer + 1 || chat_dest[i] == HU_BROADCAST))
                         {
-                            HUlib_addMessageToSText(&w_message,
-                                                    DEH_String(player_names[i]), // Julio-Rats: .deh
-                                                    w_inputbuffer[i].l.l);
+                            char *name = DEH_String(player_names[i]); // Julio-Rats: .deh
+                            char private[HU_MAXLINELENGTH];
+
+                            // Julio-Rats: avisa quem recebe que a mensagem e so para ele
+                            if (chat_dest[i] != HU_BROADCAST)
+                            {
+                                snprintf(private, sizeof(private), "%.*s (private): ",
+                                         (int)strcspn(name, ":"), name);
+                                name = private;
+                            }
+                            HUlib_addMessageToSText(&w_message, name, w_inputbuffer[i].l.l);
 
                             message_nottobefuckedwith = true;
                             message_on = true;

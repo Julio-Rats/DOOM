@@ -60,7 +60,7 @@ dos outros. Todos precisam da mesma versão do jogo e dos mesmos WADs e `.deh`.
   elas, vale a 5029, em UDP.
 - **Tela preta** é o jogo esperando os outros jogadores.
 - **Conversa:** `T` fala com todos. Com 3 ou 4 jogadores, `G`, `I`, `B` e `R` falam só com o jogador 1, 2,
-  3 ou 4. Enter envia.
+  3 ou 4, e quem recebe vê `(private)` depois do nome: `Green (private): oi`. Enter envia.
 - **Saves:** os dos jogadores 2, 3 e 4 ficam em pastas próprias, como `saves/doom2+jogador2`.
 
 **O que muda em cada tipo de partida:**

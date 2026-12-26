@@ -135,8 +135,8 @@ static void init_host(void)
         return;
     tried = 1;
     host = XOpenDisplay(getenv("DOOM_HOST_DISPLAY"));
-    if (host)
-        hostwin = find(host, DefaultRootWindow(host), "DOOM");
+    if (host) // com dois jogos abertos, cada janela tem um titulo (jogar.sh)
+        hostwin = find(host, DefaultRootWindow(host), getenv("DOOM_TITULO") ? getenv("DOOM_TITULO") : "DOOM");
     if (!hostwin)
         return;
     memset(&black, 0, sizeof(black));

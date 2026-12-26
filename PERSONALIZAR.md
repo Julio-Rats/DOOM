@@ -79,7 +79,7 @@ O `wsl.c` amplia a imagem para o tamanho da janela, mantendo a proporção. O ta
 fica no `jogar.sh`:
 
 ```bash
-Xephyr :2 -ac -resizeable -screen 960x600x8 ...
+Xephyr :$tela -ac -resizeable -screen 960x600x8 ...
 ```
 
 Troque só o `960x600`. O `x8` no fim são os 8 bits de cor, que o jogo exige. Múltiplos de
@@ -274,6 +274,7 @@ Não têm ajuste, mas mudam o comportamento de 1997:
 | Lista de imagens dos objetos (sprites) | não tinha marca de fim: compilado com otimização, o jogo fechava ao abrir | tem a marca | `info.c`, `info.h` |
 | Tamanho das paredes na tela | em ângulos raros, lia fora da tabela de senos | lê sempre dentro | `r_main.c` |
 | Fim de fase no cooperativo em rede | fechava o jogo: "WIOBJ not found" | mostra o resultado da fase | `wi_stuff.c` |
+| Dois jogadores no mesmo IP | não dava: a porta era uma só, e o jogador era reconhecido só pelo IP | aceita `IP:porta` | `i_net.c` |
 | Chat em rede | usava o teclado francês, trocando letras como A e Q | letras certas | `hu_stuff.c` |
 | Mensagens do menu | uma linha sumia se tivesse o tamanho do resto do texto | aparece | `m_menu.c` |
 | Limites da visão 3D | 256 paredes, 128 planos | 512 e 256 | `r_defs.h`, `r_plane.c` |

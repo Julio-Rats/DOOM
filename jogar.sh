@@ -5,6 +5,7 @@
 # Mods: ./jogar.sh -file mod.wad  ou  ./jogar.sh -file mod.wad -deh mod.deh
 # WADs: na pasta do DOOMWADDIR, se ele estiver definido, ou aqui, junto do jogar.sh
 # Saves: na pasta saves, separados por WAD e mod
+# Dois jogos no mesmo computador: veja "Multiplayer" no README.md
 raiz=$(realpath "$(dirname "$0")")
 nomes="doom2f doom2 plutonia tnt doomu doom doom1" # os unicos que o jogo reconhece
 
@@ -45,6 +46,8 @@ while [ $# -gt 0 ]; do
             mod=$(basename "${arg,,}")
             mods+=("${mod%.*}")
         fi
+        # em rede, todos gravam o save ao mesmo tempo: cada jogador na sua pasta
+        [[ $1 == -net && $2 == [2-4] ]] && mods+=("jogador$2")
         args+=("$arg")
     fi
     shift
@@ -77,6 +80,15 @@ lib=../../wsl
 # DOOMWADDIR (ultima linha); o DOOMWADDIR de quem chamou nao muda
 atalhos="${XDG_CACHE_HOME:-$HOME/.cache}/doom-wsl"
 mkdir -p "$atalhos"
+# Tela do Xephyr: a :2 ou, com outro jogo aberto, a proxima livre. O flock reserva a tela
+# ate este jogo fechar. Do segundo jogo em diante, a pasta e o titulo da janela sao outros
+titulo=DOOM
+for tela in $(seq 2 9) ""; do
+    [ -n "$tela" ] || { echo "Jogos demais abertos"; exit 1; }
+    exec 9>"$atalhos/tela$tela"
+    flock -n 9 && ! grep -q "X11-unix/X$tela\$" /proc/net/unix && break
+done
+[ $tela = 2 ] || { titulo="DOOM $tela"; atalhos=$atalhos/$tela; mkdir -p "$atalhos"; }
 rm -f "$atalhos"/*.wad "$atalhos"/{snd,mus}server
 if [ -n "$iwad" ]; then
     ln -s "$achou" "$atalhos/$nome.wad"
@@ -122,7 +134,7 @@ elif mkdir -p $server && make -C ../sndserv \
       gcc -m32 -shared -fPIC -Wall ../../som_wsl.c -o "$atalhos/som.so" -ldl; }; then
     cat > "$atalhos/sndserver" <<FIM
 #!/bin/sh
-exec 3<&- 4>&-
+exec 3<&- 4>&- 9>&-
 LD_PRELOAD="$atalhos/som.so" exec "$(realpath $server)/sndserver" "\$@"
 FIM
     chmod +x "$atalhos/sndserver"
@@ -146,7 +158,7 @@ fi
 # O jogo le os movimentos no 3 e avisa do menu no 4
 if command -v powershell.exe >/dev/null; then
     coproc MOUSE { exec powershell.exe -NoProfile -NonInteractive -Command \
-        "Add-Type -Path '$(wslpath -w ../../mouse_win.cs)'; [DoomMouse]::Run()" 2>/dev/null; }
+        "Add-Type -Path '$(wslpath -w ../../mouse_win.cs)'; [DoomMouse]::Run('$titulo')" 2>/dev/null 9>&-; }
     # abre pelo /dev/fd: com o <& o bash fecharia os dois ao abrir o jogo
     exec 3<"/dev/fd/${MOUSE[0]}" 4>"/dev/fd/${MOUSE[1]}"
     # fecha as copias do bash: so ficam o 3 e o 4
@@ -165,17 +177,17 @@ mkdir -p "$saves" && cd "$saves" || exit 1
 # O WSL recem-ligado passa alguns segundos com um monitor de tamanho 0x0, ate o Windows
 # se conectar. Abrir em tela cheia antes disso pode derrubar as janelas do WSL, e o jogo
 # fecha com "X connection to :2 broken". Espera ate 15 segundos pela conexao
-tela=/mnt/wslg/weston.log
-if [ -r $tela ]; then
-    for _ in $(seq 75); do grep -q 'Translated workarea' $tela && break; sleep 0.2; done
+wslg=/mnt/wslg/weston.log
+if [ -r $wslg ]; then
+    for _ in $(seq 75); do grep -q 'Translated workarea' $wslg && break; sleep 0.2; done
 fi
 
 # O jogo exige uma tela de 256 cores: o Xephyr fornece uma dentro de uma janela
 host=$DISPLAY
 # setpriv: se o jogar.sh for morto a forca, o trap nao roda e a janela ficaria aberta
-setpriv --pdeathsig TERM Xephyr :2 -ac -resizeable -screen 960x600x8 -title DOOM >/dev/null 2>&1 3<&- 4>&- &
+setpriv --pdeathsig TERM Xephyr :$tela -ac -resizeable -screen 960x600x8 -title "$titulo" >/dev/null 2>&1 3<&- 4>&- 9>&- &
 xephyr=$!
 trap 'kill $xephyr 2>/dev/null' EXIT
-for _ in $(seq 100); do grep -q 'X11-unix/X2$' /proc/net/unix && break; sleep 0.1; done
+for _ in $(seq 100); do grep -q "X11-unix/X$tela\$" /proc/net/unix && break; sleep 0.1; done
 
-DOOMWADDIR=$atalhos DOOM_MOUSE_FD=$([ -e /dev/fd/3 ] && echo 3 || echo -1) DOOM_MENU_FD=$([ -e /dev/fd/4 ] && echo 4 || echo -1) DOOM_HOST_DISPLAY=$host LD_PRELOAD=$lib.so DISPLAY=:2 "$jogo" -grabmouse "${args[@]}"
+DOOMWADDIR=$atalhos DOOM_MOUSE_FD=$([ -e /dev/fd/3 ] && echo 3 || echo -1) DOOM_MENU_FD=$([ -e /dev/fd/4 ] && echo 4 || echo -1) DOOM_HOST_DISPLAY=$host LD_PRELOAD=$lib.so DISPLAY=:$tela DOOM_TITULO=$titulo "$jogo" -grabmouse "${args[@]}"

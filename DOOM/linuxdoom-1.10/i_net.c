@@ -172,9 +172,16 @@ void PacketGet(void)
     }
 
     // find remote node number
+    // Julio-Rats: primeiro pelo IP e a porta, porque pode haver mais de um jogador no mesmo
+    // IP. Se nao achar, so pelo IP, como era
     for (i = 0; i < doomcom->numnodes; i++)
-        if (fromaddress.sin_addr.s_addr == sendaddress[i].sin_addr.s_addr)
+        if (fromaddress.sin_addr.s_addr == sendaddress[i].sin_addr.s_addr && fromaddress.sin_port == sendaddress[i].sin_port)
             break;
+
+    if (i == doomcom->numnodes)
+        for (i = 0; i < doomcom->numnodes; i++)
+            if (fromaddress.sin_addr.s_addr == sendaddress[i].sin_addr.s_addr)
+                break;
 
     if (i == doomcom->numnodes)
     {
@@ -230,6 +237,7 @@ void I_InitNetwork(void)
     boolean trueval = true;
     int i;
     int p;
+    char *port;
     struct hostent *hostentry; // host information entry
 
     doomcom = malloc(sizeof(*doomcom));
@@ -286,8 +294,13 @@ void I_InitNetwork(void)
     i++;
     while (++i < myargc && myargv[i][0] != '-')
     {
+        // Julio-Rats: aceita tambem IP:porta, a porta em que o outro jogador escuta
+        port = strchr(myargv[i], ':');
+        if (port)
+            *port++ = 0;
+
         sendaddress[doomcom->numnodes].sin_family = AF_INET;
-        sendaddress[doomcom->numnodes].sin_port = htons(DOOMPORT);
+        sendaddress[doomcom->numnodes].sin_port = htons(port ? atoi(port) : DOOMPORT);
         if (myargv[i][0] == '.')
         {
             sendaddress[doomcom->numnodes].sin_addr.s_addr = inet_addr(myargv[i] + 1);
@@ -310,7 +323,7 @@ void I_InitNetwork(void)
     BindToLocalPort(insocket, htons(DOOMPORT));
     ioctl(insocket, FIONBIO, &trueval);
 
-    sendsocket = UDPsocket();
+    sendsocket = insocket; // Julio-Rats: era outro, e o pacote saia sem a porta deste jogador
 }
 
 void I_NetCmd(void)

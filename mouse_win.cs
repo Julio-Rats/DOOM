@@ -32,6 +32,7 @@ public static class DoomMouse
     const int TitleBar = 80;    // topo da janela: o clique ali nao captura
 
     static volatile bool menu;  // o menu do jogo soltou o mouse?
+    static string name;         // titulo da janela deste jogo
 
     static void ReadMenu()
     {
@@ -48,7 +49,7 @@ public static class DoomMouse
     {
         var title = new StringBuilder(64);
         GetWindowText(w, title, 64);
-        if (!title.ToString().StartsWith("DOOM (")) return false;
+        if (!title.ToString().StartsWith(name + " (")) return false;
         uint pid;
         GetWindowThreadProcessId(w, out pid);
         try { return Process.GetProcessById((int) pid).ProcessName == "msrdc"; }
@@ -61,8 +62,9 @@ public static class DoomMouse
         Console.Out.Flush();    // falha quando o jogo fecha, e o programa termina
     }
 
-    public static void Run()
+    public static void Run(string title)
     {
+        name = title;
         bool captured = false, wasDown = false, doom = false;
         bool enter = false;     // o jogo acabou de virar a janela ativa?
         int cx = 0, cy = 0;     // centro da janela na ultima leitura

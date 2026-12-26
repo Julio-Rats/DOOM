@@ -41,6 +41,17 @@ dos outros. Todos precisam da mesma versão do jogo e dos mesmos WADs e `.deh`.
 ./jogar.sh -window -port 5030 -net 2 127.0.0.1:5029
 ```
 
+**Com 3 jogadores**, cada um lista os outros dois. Com 4, os outros três:
+
+```
+./jogar.sh -net 1 192.168.0.20 192.168.0.30 -warp 1 -skill 4 -coop     (no 192.168.0.10)
+./jogar.sh -net 2 192.168.0.10 192.168.0.30                            (no 192.168.0.20)
+./jogar.sh -net 3 192.168.0.10 192.168.0.20                            (no 192.168.0.30)
+```
+
+- **Quantos jogadores:** o jogo espera a quantidade de endereços que você passar, e só começa com todos.
+  A ordem dos endereços não importa, nem quem abre primeiro.
+
 - **Quem manda é o jogador 1:** fase, dificuldade, `-coop`, `-altcoop`, `-deathmatch`, `-altdeath`,
   `-nomonsters` e `-respawn` vão só nele. Já `-fast`, `-timer`, `-avg`, `-dup` e `-loadgame` precisam ir
   em todos.

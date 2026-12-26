@@ -250,6 +250,17 @@ P_GiveArmor(player_t *player,
 void P_GiveCard(player_t *player,
                 card_t card)
 {
+    int i;
+
+    // Julio-Rats: no -altcoop, a chave vai para todos
+    if (netgame && coop == 2)
+        for (i = 0; i < MAXPLAYERS; i++)
+            if (playeringame[i] && player != &players[i] && !players[i].cards[card])
+            {
+                players[i].bonuscount = BONUSADD;
+                players[i].cards[card] = 1;
+            }
+
     if (player->cards[card])
         return;
 

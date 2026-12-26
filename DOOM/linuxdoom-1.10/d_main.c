@@ -778,8 +778,10 @@ void D_DoomMain(void)
         deathmatch = 2;
     else if (M_CheckParm("-deathmatch"))
         deathmatch = 1;
-    else
-        coop = M_CheckParm("-coop") > 0; // Julio-Rats
+    else if (M_CheckParm("-altcoop")) // Julio-Rats: ver o doomstat.h
+        coop = 2;
+    else if (M_CheckParm("-coop"))
+        coop = 1;
 
     switch (gamemode)
     {

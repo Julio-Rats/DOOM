@@ -45,7 +45,9 @@
 extern boolean nomonsters;  // checkparm of -nomonsters
 extern boolean respawnparm; // checkparm of -respawn
 extern boolean fastparm;    // checkparm of -fast
-extern boolean coop;        // Julio-Rats: -coop, o tiro de um jogador nao machuca os outros
+// Julio-Rats: 1 no -coop, o tiro de um jogador nao machuca os outros. 2 no -altcoop, que alem
+// disso traz os itens de volta e da as chaves para todos, que nao as perdem ao morrer
+extern boolean coop;
 
 extern boolean devparm; // DEBUG: launched with -devparm
 

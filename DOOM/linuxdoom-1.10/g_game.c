@@ -823,7 +823,9 @@ void G_PlayerReborn(int player)
     int killcount;
     int itemcount;
     int secretcount;
+    boolean cards[NUMCARDS]; // Julio-Rats: no -altcoop, quem morre continua com as chaves
 
+    memcpy(cards, players[player].cards, sizeof(cards));
     memcpy(frags, players[player].frags, sizeof(frags));
     killcount = players[player].killcount;
     itemcount = players[player].itemcount;
@@ -836,6 +838,8 @@ void G_PlayerReborn(int player)
     players[player].killcount = killcount;
     players[player].itemcount = itemcount;
     players[player].secretcount = secretcount;
+    if (netgame && coop == 2)
+        memcpy(p->cards, cards, sizeof(p->cards));
 
     p->usedown = p->attackdown = true; // don't do anything immediately
     p->playerstate = PST_LIVE;

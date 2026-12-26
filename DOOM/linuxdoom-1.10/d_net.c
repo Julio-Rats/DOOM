@@ -478,9 +478,13 @@ void D_ArbitrateNetStart(void)
                     I_Error("Different DOOM versions cannot play a net game!");
                 startskill = netbuffer->retransmitfrom & 15;
                 deathmatch = (netbuffer->retransmitfrom & 0xc0) >> 6;
-                coop = deathmatch == 3; // Julio-Rats: o deathmatch so vai ate 2
-                if (coop)
+                coop = 0;
+                if (deathmatch == 3) // Julio-Rats: o deathmatch so vai ate 2, e o skill ate 4
+                {
+                    coop = startskill & 8 ? 2 : 1;
+                    startskill &= 7;
                     deathmatch = 0;
+                }
                 nomonsters = (netbuffer->retransmitfrom & 0x20) > 0;
                 respawnparm = (netbuffer->retransmitfrom & 0x10) > 0;
                 startmap = netbuffer->starttic & 0x3f;
@@ -493,6 +497,9 @@ void D_ArbitrateNetStart(void)
     {
         // key player, send the setup info
         printf("sending network start info...\n");
+        // Julio-Rats: so o G_InitNew corrigia, e um -skill errado ocupava os bits das opcoes
+        if (startskill > sk_nightmare)
+            startskill = sk_nightmare;
         do
         {
             CheckAbort();
@@ -502,7 +509,7 @@ void D_ArbitrateNetStart(void)
                 if (deathmatch)
                     netbuffer->retransmitfrom |= (deathmatch << 6);
                 else if (coop) // Julio-Rats: todos seguem a opcao do jogador 1
-                    netbuffer->retransmitfrom |= 0xc0;
+                    netbuffer->retransmitfrom |= coop == 2 ? 0xc8 : 0xc0;
                 if (nomonsters)
                     netbuffer->retransmitfrom |= 0x20;
                 if (respawnparm)

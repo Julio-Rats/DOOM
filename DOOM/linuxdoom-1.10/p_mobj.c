@@ -554,7 +554,7 @@ void P_RespawnSpecials(void)
     int i;
 
     // only respawn items in deathmatch
-    if (deathmatch != 2)
+    if (deathmatch != 2 && !(netgame && coop == 2)) // Julio-Rats: e no -altcoop
         return; //
 
     // nothing left to respawn?

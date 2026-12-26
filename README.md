@@ -41,17 +41,37 @@ dos outros. Todos precisam da mesma versão do jogo e dos mesmos WADs e `.deh`.
 ./jogar.sh -window -port 5030 -net 2 127.0.0.1:5029
 ```
 
-- **Quem manda é o jogador 1:** fase, dificuldade, `-coop`, `-deathmatch`, `-altdeath`, `-nomonsters` e
-  `-respawn` vão só nele. Já `-fast`, `-timer`, `-avg`, `-dup` e `-loadgame`
-  precisam ir em todos.
-- **Tipo de partida:** sem opção, é cooperativo, e os tiros machucam os outros jogadores. Com `-coop`,
-  não machucam. Com `-deathmatch`, é um contra o outro.
+- **Quem manda é o jogador 1:** fase, dificuldade, `-coop`, `-altcoop`, `-deathmatch`, `-altdeath`,
+  `-nomonsters` e `-respawn` vão só nele. Já `-fast`, `-timer`, `-avg`, `-dup` e `-loadgame` precisam ir
+  em todos.
+- **Tipo de partida:** sem opção, é o cooperativo original. Veja a tabela abaixo.
 - **Portas:** `-port` é a porta em que este jogo escuta, e a porta depois do IP é a do outro jogador. Sem
   elas, vale a 5029, em UDP.
 - **Tela preta** é o jogo esperando os outros jogadores.
 - **Conversa:** `T` fala com todos. Com 3 ou 4 jogadores, `G`, `I`, `B` e `R` falam só com o jogador 1, 2,
   3 ou 4. Enter envia.
 - **Saves:** os dos jogadores 2, 3 e 4 ficam em pastas próprias, como `saves/doom2+jogador2`.
+
+**O que muda em cada tipo de partida:**
+
+| | Sem opção | `-coop` | `-altcoop` | `-deathmatch` | `-altdeath` |
+|---|---|---|---|---|---|
+| Objetivo | cooperativo | cooperativo | cooperativo | um contra o outro | um contra o outro |
+| Seu tiro nos outros jogadores | machuca | não machuca | não machuca | machuca | machuca |
+| Munição, vida, armadura e poderes | não voltam | não voltam | voltam em 30 segundos | não voltam | voltam em 30 segundos |
+| Armas da fase | ficam no lugar | ficam no lugar | ficam no lugar | ficam no lugar | somem, e voltam em 30 segundos |
+| Chaves | cada um pega a sua, e perde ao morrer | cada um pega a sua, e perde ao morrer | um pega, todos recebem, e ninguém perde ao morrer | todos já começam com elas | todos já começam com elas |
+
+- **Arma que fica no lugar:** todos podem pegar, uma vez por vida cada um. As que os monstros largam somem
+  ao pegar e não voltam.
+- **Itens que voltam:** menos a invulnerabilidade e a invisibilidade.
+- **No `-coop` e no `-altcoop`, ainda machucam:** barris, monstros, o seu próprio foguete, se você estiver
+  perto da explosão, e teleportar em cima de outro jogador. O tiro para no corpo do outro jogador, não
+  atravessa.
+- **Ao morrer**, você volta ao início da fase só com a pistola e sem as chaves. No `-altcoop`, volta com as
+  chaves, inclusive as que alguém pegou enquanto você estava morto. Na fase seguinte, todos começam sem
+  chaves, como sempre.
+- O save não guarda o tipo de partida: ao usar `-loadgame`, passe a opção de novo.
 
 **No WSL, com outro computador:** a rede do WSL é separada da rede do Windows, e o outro computador não
 chega ao jogo. No Windows 11 22H2 ou mais novo, dá para juntar as duas:
@@ -109,7 +129,8 @@ Valem no `jogar.sh` e no `jogar.bat`, em qualquer ordem. Exemplo: `./jogar.sh -i
 |---|---|---|
 | `-net <jogador> <endereços>` | jogo em rede: o seu número, de 1 a 4, e o IP ou nome dos outros. Aceita `IP:porta` | um jogador |
 | `-port <porta>` | porta UDP em que este jogo escuta, e a dos outros que vierem sem porta | 5029 |
-| `-coop` | o tiro de um jogador não machuca nem empurra os outros. Barris continuam machucando, e o seu foguete ainda machuca você | os tiros machucam |
+| `-coop` | cooperativo sem dano entre jogadores: tiros, foguetes, plasma, BFG, soco e motosserra não machucam nem empurram os outros. Barris continuam machucando, e o seu foguete ainda machuca você, se estiver perto | os tiros machucam os outros |
+| `-altcoop` | tudo do `-coop`, e mais: munição, vida, armadura e poderes voltam 30 segundos depois de pegos, a chave que um jogador pega vai para todos, e quem morre continua com as chaves | os itens não voltam, e cada um pega a sua chave e perde ao morrer |
 | `-deathmatch` | um contra o outro. As armas ficam no lugar, e os itens não voltam | cooperativo |
 | `-altdeath` | deathmatch em que os itens voltam depois de um tempo | cooperativo |
 | `-timer <minutos>` | no deathmatch, a fase acaba depois desse tempo | sem limite |
@@ -187,7 +208,7 @@ comentários. Nenhum dos 165 arquivos originais foi apagado:
 | Mods | `-file` repetido, WADs que trocam só algumas imagens e limites maiores | `d_main.c`, `r_data.c`, `r_things.c`, `p_map.c`, `p_enemy.c`, `g_game.c` |
 | Ligação com o `.deh` | números e textos fixos passaram a poder vir do `.deh` | `am_map.c`, `d_main.c`, `f_finale.c`, `g_game.c`, `hu_stuff.c`, `m_menu.c`, `p_inter.c`, `p_pspr.c`, `p_spec.c`, `p_switch.c`, `st_stuff.c`, `wi_stuff.c` |
 | Demos | os da versão 1.9, que vêm nos WADs, tocam na tela de título | `g_game.c`, `p_mobj.c`, `p_telept.c`, `p_enemy.c`, `doomstat.h`, `d_main.c`, `m_menu.c` |
-| Rede | aceita `IP:porta`, para mais de um jogador no mesmo IP, e a opção `-coop` | `i_net.c`, `d_net.c`, `d_main.c`, `doomstat.h`, `p_inter.c` |
+| Rede | aceita `IP:porta`, para mais de um jogador no mesmo IP, e as opções `-coop` e `-altcoop` | `i_net.c`, `d_net.c`, `d_main.c`, `doomstat.h`, `g_game.c`, `p_inter.c`, `p_mobj.c` |
 | Defeitos de 1997 | saves, códigos `idclev` e `idmus`, F1, quedas do jogo e uso do processador | `d_main.c`, `d_net.c`, `dstrings.c`, `g_game.c`, `hu_stuff.c`, `info.c`, `info.h`, `m_menu.c`, `m_misc.c`, `p_enemy.c`, `p_floor.c`, `p_mobj.c`, `p_saveg.c`, `p_sight.c`, `r_bsp.c`, `r_main.c`, `r_segs.c`, `st_stuff.c`, `w_wad.c`, `wi_stuff.c` |
 
 O antes e o depois de cada correção está no
@@ -210,6 +231,17 @@ Não existe no código da id Software:
 | `som_wsl.c` | liga o servidor de som original ao PulseAudio |
 | `som_win.cs` | efeitos sonoros direto no Windows, sem o atraso do áudio do WSL |
 | `jogar.sh`, `jogar.bat` | compilam o que faltar, abrem o jogo e separam os saves por mod |
+
+Parâmetros que criamos, explicados em [Parâmetros](#parâmetros):
+
+| Parâmetro | Para que serve | Onde |
+|---|---|---|
+| `-coop` | cooperativo sem dano entre jogadores: tiros, foguetes, plasma, BFG, soco e motosserra não machucam nem empurram os outros. Barris continuam machucando, e o foguete ainda machuca quem lançou, se estiver perto | `p_inter.c`, `d_net.c`, `d_main.c` |
+| `-altcoop` | tudo do `-coop`, e mais: munição, vida, armadura e poderes voltam 30 segundos depois de pegos, a chave que um jogador pega vai para todos, e quem morre continua com as chaves | os do `-coop`, `p_mobj.c` e `g_game.c` |
+| `-net` com `IP:porta` | mais de um jogador no mesmo IP. O `-net` é do original, a porta no endereço é nossa | `i_net.c` |
+| `-deh` | mods com DeHackEd. A ideia vem de outros ports, o código é nosso | `d_deh.c` |
+| `-iwad` | escolhe o WAD do jogo. A ideia também vem de outros ports | `jogar.sh` |
+| `-window`, `-fullscreen` | janela ou tela cheia | `jogar.sh`, `wsl.c` |
 
 O Xephyr, o PulseAudio, o fluidsynth e os sons dele são programas de outros autores, instalados pelo
 Ubuntu.

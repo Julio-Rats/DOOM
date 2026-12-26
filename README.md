@@ -72,7 +72,7 @@ Não existe no código da id Software:
 
 | Arquivo | Para que serve |
 |---|---|
-| `DOOM/linuxdoom-1.10/d_deh.c`, `d_deh.h` | mods com DeHackEd: opção `-deh`, inclusive repetida, e `.deh` dentro do WAD |
+| `DOOM/linuxdoom-1.10/d_deh.c`, `d_deh.h` | mods com DeHackEd: opção `-deh`, inclusive repetida, `.deh` dentro do WAD e o básico do BEX do Boom |
 | `wsl.c` | imagem ampliada para o tamanho da janela, tela cheia, mouse e tiro (no WSL e no Linux) |
 | `mouse_win.cs` | mouse no WSL, pelo lado do Windows |
 | `musica_wsl.c` | o `musserver`: toca a música do WAD com a biblioteca do fluidsynth |

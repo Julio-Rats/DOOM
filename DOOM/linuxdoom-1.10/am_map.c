@@ -43,6 +43,7 @@ static const char rcsid[] = "$Id: am_map.c,v 1.4 1997/02/03 21:24:33 b1 Exp $";
 
 // Data.
 #include "dstrings.h"
+#include "d_deh.h" // Julio-Rats: .deh
 
 #include "am_map.h"
 
@@ -272,8 +273,8 @@ static int markpointnum = 0;                  // next point to be assigned
 
 static int followplayer = 1; // specifies whether to follow the player around
 
-unsigned char cheat_amap_seq[] = {0xb2, 0x26, 0x26, 0x2e, 0xff}; // Julio-Rats: sem static, para o .deh
-static cheatseq_t cheat_amap = {cheat_amap_seq, 0};
+static unsigned char cheat_amap_seq[] = {0xb2, 0x26, 0x26, 0x2e, 0xff};
+cheatseq_t cheat_amap = {cheat_amap_seq, 0}; // Julio-Rats: sem static, para o .deh
 
 static boolean stopped = true;
 
@@ -594,7 +595,7 @@ AM_Responder(event_t *ev)
     int rc;
     static int cheatstate = 0;
     static int bigstate = 0;
-    static char buffer[20];
+    static char buffer[80]; // Julio-Rats: era 20, pouco para o texto de um .deh
 
     rc = false;
 
@@ -671,7 +672,7 @@ AM_Responder(event_t *ev)
             plr->message = grid ? AMSTR_GRIDON : AMSTR_GRIDOFF;
             break;
         case AM_MARKKEY:
-            sprintf(buffer, "%s %d", AMSTR_MARKEDSPOT, markpointnum);
+            snprintf(buffer, sizeof(buffer), "%s %d", DEH_String(AMSTR_MARKEDSPOT), markpointnum); // Julio-Rats: .deh
             plr->message = buffer;
             AM_addMark();
             break;

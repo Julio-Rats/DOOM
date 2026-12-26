@@ -536,7 +536,7 @@ void HU_Ticker(void)
                         if (w_inputbuffer[i].l.len && (chat_dest[i] == consoleplayer + 1 || chat_dest[i] == HU_BROADCAST))
                         {
                             HUlib_addMessageToSText(&w_message,
-                                                    player_names[i],
+                                                    DEH_String(player_names[i]), // Julio-Rats: .deh
                                                     w_inputbuffer[i].l.l);
 
                             message_nottobefuckedwith = true;

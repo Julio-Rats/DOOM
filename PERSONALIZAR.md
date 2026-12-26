@@ -112,7 +112,10 @@ jogar.bat -iwad .\wads\doom2.wad -file .\wads\mod.wad -deh .\wads\mod.deh
 - **Sem mod:** nada é lido.
 - **No terminal:** aparece quantas mudanças foram aplicadas e a linha de cada problema.
 - **O que aceita:** o formato clássico (`Thing`, `Frame`, `Pointer`, `Sound`, `Ammo`, `Weapon`, `Misc`,
-  `Cheat` e `Text`). Extensões de outros jogos (BEX, MBF21, DSDHacked) são avisadas e puladas.
+  `Cheat` e `Text`) e o básico do BEX, do Boom: `[STRINGS]`, `[CODEPTR]`, `[PARS]`, `Bits` com nomes
+  (`SOLID+SHOOTABLE`) e `INCLUDE`.
+- **O que não aceita:** `[SPRITES]`, `[SOUNDS]`, `[MUSIC]`, MBF, MBF21 e DSDHacked. Cada bloco ou
+  campo desses é avisado no terminal e pulado, e o resto do arquivo vale. Um mod que depende delas pode ficar incompleto.
 - **Imagens:** um WAD do `-file` pode trocar só algumas imagens de armas, monstros e itens. No
   original, o jogo fechava com `bad texturecolumn` ou a imagem sumia (`r_data.c` e `r_things.c`).
   Imagens com nomes que o Doom não tem, como quadros a mais em uma animação, continuam sem suporte.

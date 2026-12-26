@@ -494,7 +494,7 @@ void M_ReadSaveStrings(void)
         handle = open(name, O_RDONLY | 0, 0666);
         if (handle == -1)
         {
-            strcpy(&savegamestrings[i][0], EMPTYSTRING);
+            snprintf(savegamestrings[i], SAVESTRINGSIZE, "%s", DEH_String(EMPTYSTRING)); // Julio-Rats: .deh
             LoadMenu[i].status = 0;
             continue;
         }
@@ -611,7 +611,7 @@ void M_SaveSelect(int choice)
 
     saveSlot = choice;
     strcpy(saveOldString, savegamestrings[choice]);
-    if (!strcmp(savegamestrings[choice], EMPTYSTRING))
+    if (!LoadMenu[choice].status) // Julio-Rats: comparava com o texto, que o .deh pode trocar
         savegamestrings[choice][0] = 0;
     saveCharIndex = strlen(savegamestrings[choice]);
 }
@@ -1021,12 +1021,20 @@ void M_QuitResponse(int ch)
 
 void M_QuitDOOM(int choice)
 {
+    char *msg;
+
     // We pick index 0 which is language sensitive,
     //  or one at random, between 1 and maximum number.
     if (language != english)
-        snprintf(endstring, sizeof(endstring), DEH_Format("%s\n\n" DOSY), DEH_String(endmsg[0])); // Julio-Rats: .deh
+        msg = DEH_String(endmsg[0]); // Julio-Rats: .deh
     else
-        snprintf(endstring, sizeof(endstring), DEH_Format("%s\n\n" DOSY), DEH_String(endmsg[(gametic % (NUM_QUITMESSAGES - 2)) + 1])); // Julio-Rats: .deh
+        msg = DEH_String(endmsg[(gametic % (NUM_QUITMESSAGES - 2)) + 1]); // Julio-Rats: .deh
+
+    // Julio-Rats: o Text do .deh troca a frase inteira, com o %s, e o [STRINGS] so o DOSY
+    if (strcmp(DEH_String(DOSY), DOSY))
+        snprintf(endstring, sizeof(endstring), "%s\n\n%s", msg, DEH_String(DOSY));
+    else
+        snprintf(endstring, sizeof(endstring), DEH_Format("%s\n\n" DOSY), msg);
 
     M_StartMessage(endstring, M_QuitResponse, true);
 }

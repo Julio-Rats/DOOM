@@ -696,7 +696,7 @@ void G_Ticker(void)
             {
                 static char turbomessage[80];
                 extern char *player_names[4];
-                sprintf(turbomessage, "%s is turbo!", player_names[i]);
+                snprintf(turbomessage, sizeof(turbomessage), "%s is turbo!", DEH_String(player_names[i])); // Julio-Rats: .deh
                 players[consoleplayer].message = turbomessage;
             }
 

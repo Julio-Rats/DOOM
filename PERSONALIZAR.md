@@ -272,7 +272,7 @@ Não têm ajuste, mas mudam o comportamento de 1997:
 | `-fast` | acelerava os demônios de novo a cada início de jogo, até travar | acelera uma vez e volta ao normal | `g_game.c` |
 | Escadas que sobem | dois valores ficavam com lixo da memória | valores fixos, com o efeito da 1.9 | `p_floor.c` |
 | Lista de imagens dos objetos (sprites) | não tinha marca de fim: compilado com otimização, o jogo fechava ao abrir | tem a marca | `info.c`, `info.h` |
-| Tamanho das paredes na tela | em ângulos raros, lia fora da tabela de senos | lê sempre dentro | `r_main.c` |
+| Desenho das paredes | em ângulos raros, lia fora das tabelas de senos e de tangentes | lê sempre dentro | `r_main.c`, `r_segs.c` |
 | Fim de fase no cooperativo em rede | fechava o jogo: "WIOBJ not found" | mostra o resultado da fase | `wi_stuff.c` |
 | Dois jogadores no mesmo IP | não dava: a porta era uma só, e o jogador era reconhecido só pelo IP | aceita `IP:porta` | `i_net.c` |
 | Chat em rede | usava o teclado francês, trocando letras como A e Q | letras certas | `hu_stuff.c` |

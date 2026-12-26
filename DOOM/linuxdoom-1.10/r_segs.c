@@ -248,6 +248,10 @@ void R_RenderSegLoop(void)
         {
             // calculate texture offset
             angle = (rw_centerangle + xtoviewangle[rw_x]) >> ANGLETOFINESHIFT;
+            // Julio-Rats: o arredondamento passa um pouco das pontas da tabela, e lia fora
+            // dela. Usa a ponta mais proxima
+            if (angle >= FINEANGLES / 2)
+                angle = angle < FINEANGLES * 3 / 4 ? FINEANGLES / 2 - 1 : 0;
             texturecolumn = rw_offset - FixedMul(finetangent[angle], rw_distance);
             texturecolumn >>= FRACBITS;
             // calculate lighting

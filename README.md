@@ -22,6 +22,136 @@ Para rodar o `linuxdoom` direto, sem o `jogar.sh`, com cada comando explicado:
 
 Para mudar volume, mouse, teclas, janela ou gráficos, veja o [PERSONALIZAR.md](PERSONALIZAR.md).
 
+## Multiplayer
+
+De 2 a 4 jogadores, em rede. O número depois do `-net` é o do jogador, e em seguida vêm os endereços
+dos outros. Todos precisam da mesma versão do jogo e dos mesmos WADs e `.deh`.
+
+**Em computadores diferentes:**
+
+```
+./jogar.sh -net 1 192.168.0.20 -warp 1 -skill 4 -coop     (no 192.168.0.10)
+./jogar.sh -net 2 192.168.0.10                            (no 192.168.0.20)
+```
+
+**Dois jogos no mesmo computador**, cada um em um terminal:
+
+```
+./jogar.sh -window -port 5029 -net 1 127.0.0.1:5030 -warp 1 -skill 4 -coop
+./jogar.sh -window -port 5030 -net 2 127.0.0.1:5029
+```
+
+- **Quem manda é o jogador 1:** fase, dificuldade, `-coop`, `-deathmatch`, `-altdeath`, `-nomonsters` e
+  `-respawn` vão só nele. Já `-fast`, `-timer`, `-avg`, `-dup` e `-loadgame`
+  precisam ir em todos.
+- **Tipo de partida:** sem opção, é cooperativo, e os tiros machucam os outros jogadores. Com `-coop`,
+  não machucam. Com `-deathmatch`, é um contra o outro.
+- **Portas:** `-port` é a porta em que este jogo escuta, e a porta depois do IP é a do outro jogador. Sem
+  elas, vale a 5029, em UDP.
+- **Tela preta** é o jogo esperando os outros jogadores.
+- **Conversa:** `T` fala com todos. Com 3 ou 4 jogadores, `G`, `I`, `B` e `R` falam só com o jogador 1, 2,
+  3 ou 4. Enter envia.
+- **Saves:** os dos jogadores 2, 3 e 4 ficam em pastas próprias, como `saves/doom2+jogador2`.
+
+**No WSL, com outro computador:** a rede do WSL é separada da rede do Windows, e o outro computador não
+chega ao jogo. No Windows 11 22H2 ou mais novo, dá para juntar as duas:
+
+1. No arquivo `.wslconfig`, na sua pasta de usuário do Windows, coloque:
+
+   ```
+   [wsl2]
+   networkingMode=mirrored
+   ```
+
+2. Libere a porta no PowerShell, aberto como administrador:
+
+   ```
+   New-NetFirewallHyperVRule -Name DOOM -DisplayName DOOM -Direction Inbound -VMCreatorId '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -Protocol UDP -LocalPorts 5029
+   ```
+
+3. Feche o jogo e rode `wsl --shutdown`, para valer na próxima vez.
+
+Esse caminho segue a [documentação da Microsoft](https://learn.microsoft.com/en-us/windows/wsl/networking),
+mas ainda não foi testado aqui: até agora só jogamos entre cópias no mesmo computador.
+
+## Parâmetros
+
+Valem no `jogar.sh` e no `jogar.bat`, em qualquer ordem. Exemplo: `./jogar.sh -iwad doomu -warp 1 3 -skill 4`
+
+**Abrir o jogo**
+
+| Parâmetro | Para que serve | Se omitir |
+|---|---|---|
+| `-iwad <WAD>` | escolhe o jogo, pelo nome ou pelo caminho: `-iwad doomu` | o primeiro que achar: `doom2f`, `doom2`, `plutonia`, `tnt`, `doomu`, `doom`, `doom1` |
+| `-file <WADs>` | abre mods e fases. Aceita vários, e pode ser repetido | nenhum |
+| `-deh <arquivos>` | abre mods com DeHackEd. Aceita vários, e pode ser repetido | só o que vier dentro dos WADs |
+| `-window` | abre em janela | tela cheia |
+| `-fullscreen` | abre em tela cheia | já é o padrão |
+| `-config <arquivo>` | usa outro arquivo de preferências e teclas, com o caminho completo | `~/.doomrc` |
+| `@<arquivo>` | lê os parâmetros de um arquivo de texto, com o caminho completo. `-iwad`, `-window` e `-fullscreen` não valem dentro dele | nenhum |
+
+**Partida**
+
+| Parâmetro | Para que serve | Se omitir |
+|---|---|---|
+| `-warp <fase>` | vai direto para a fase. No Doom 2, `-warp 7`. No Doom 1, episódio e fase: `-warp 1 3` | tela de título. Se outra opção já começar a partida, primeira fase |
+| `-episode <1 a 4>` | começa na primeira fase do episódio (Doom 1) | 1 |
+| `-skill <1 a 5>` | dificuldade, da mais fácil (1) ao Nightmare (5) | 3 |
+| `-loadgame <0 a 5>` | abre direto em um save | nenhum |
+| `-nomonsters` | fases sem monstros | com monstros |
+| `-respawn` | os monstros mortos voltam | só no Nightmare |
+| `-fast` | demônios e tiros dos monstros mais rápidos | só no Nightmare |
+| `-turbo <10 a 400>` | velocidade do jogador, em % | 100. Com `-turbo` sem número, 200 |
+
+**Multiplayer** (veja [como jogar](#multiplayer))
+
+| Parâmetro | Para que serve | Se omitir |
+|---|---|---|
+| `-net <jogador> <endereços>` | jogo em rede: o seu número, de 1 a 4, e o IP ou nome dos outros. Aceita `IP:porta` | um jogador |
+| `-port <porta>` | porta UDP em que este jogo escuta, e a dos outros que vierem sem porta | 5029 |
+| `-coop` | o tiro de um jogador não machuca nem empurra os outros. Barris continuam machucando, e o seu foguete ainda machuca você | os tiros machucam |
+| `-deathmatch` | um contra o outro. As armas ficam no lugar, e os itens não voltam | cooperativo |
+| `-altdeath` | deathmatch em que os itens voltam depois de um tempo | cooperativo |
+| `-timer <minutos>` | no deathmatch, a fase acaba depois desse tempo | sem limite |
+| `-avg` | no deathmatch, a fase acaba em 20 minutos | sem limite |
+| `-dup <1 a 9>` | para rede lenta: manda um comando a cada tantos tiques | 1 |
+| `-extratic` | repete o último comando em cada pacote, para rede que perde pacotes | desligado |
+
+**Demos**
+
+O arquivo `.lmp` fica na pasta dos saves do WAD e dos mods em uso, como `saves/doom2`.
+
+| Parâmetro | Para que serve | Se omitir |
+|---|---|---|
+| `-record <nome>` | grava a partida em `nome.lmp`. A tecla `Q` termina a gravação e fecha o jogo | não grava |
+| `-maxdemo <KB>` | tamanho máximo da gravação | 128 |
+| `-playdemo <nome>` | toca a gravação e fecha. Também toca as do WAD: `-playdemo demo1` | não toca |
+| `-timedemo <nome>` | toca o mais rápido possível e mostra o tempo que levou | não toca |
+| `-nodraw` | com `-timedemo`, não desenha nada | desenha |
+| `-noblit` | com `-timedemo`, desenha mas não mostra na janela | mostra |
+
+**Técnicos**
+
+| Parâmetro | Para que serve | Se omitir |
+|---|---|---|
+| `-devparm` | modo de desenvolvedor: pontos que medem a velocidade no rodapé, e F1 salva a tela em um arquivo | desligado |
+| `-debugfile` | anota os dados da rede em `debug0.txt`, com o número do jogador menos 1 | não anota |
+| `-2`, `-3`, `-4` | tamanho da imagem, em vezes 320x200. A visão 3D em 640x400 só existe no `-2` | `-2` |
+| `-disp <tela>` | tela do X em que o jogo abre. O `jogar.sh` já cuida disso | a do `DISPLAY` |
+| `-grabmouse` | prende o mouse na janela. O `jogar.sh` sempre usa | solto, abrindo sem o `jogar.sh` |
+
+**Sobras de 1997**, que ainda estão no código, mas não servem aqui:
+
+| Parâmetro | O que era |
+|---|---|
+| `-shdev`, `-regdev`, `-comdev`, `-wart` | usavam as pastas de trabalho da id Software |
+| `-cdrom` | gravava saves e preferências em `c:\doomdata`, para a versão em CD |
+| `-statcopy` | passava o resultado da fase a outro programa. Pode fechar o jogo |
+| `-geom` | posição da janela. A leitura tem um defeito, e a posição não muda ou o jogo fecha |
+
+O `jogar.sh` também lê algumas variáveis, como `DOOMWADDIR` (pasta dos WADs) e `DOOM_MOUSE_SENS`
+(sensibilidade do mouse, 40 se omitir): veja o [PERSONALIZAR.md](PERSONALIZAR.md).
+
 ## O que é original, o que mudou e o que é nosso
 
 Comparação com o [código da id Software](https://github.com/id-Software/DOOM), sem contar espaços e
@@ -30,8 +160,8 @@ comentários. Nenhum dos 165 arquivos originais foi apagado:
 | Situação | Arquivos |
 |---|---|
 | Original, idêntico | 18 |
-| Original, só reformatado com o `.clang-format` (o código é o mesmo) | 97 |
-| Original, modificado | 50 |
+| Original, só reformatado com o `.clang-format` (o código é o mesmo) | 91 |
+| Original, modificado | 56 |
 | Novo, dentro de `DOOM/` | 2 |
 | Novo, na raiz | os da tabela [Implementação nossa](#implementação-nossa), mais os guias |
 
@@ -42,8 +172,7 @@ comentários. Nenhum dos 165 arquivos originais foi apagado:
   correções e a leitura do `.deh`.
 - **Base:** memória (`z_zone.c`), matemática (`m_fixed.c`, `tables.c`), números aleatórios
   (`m_random.c`) e carregamento das fases (`p_setup.c`).
-- **Rede:** `i_net.c`, `ipx/` e `sersrc/`. Não testamos o jogo em rede, e `ipx/` e `sersrc/` são
-  programas para DOS, que não são usados aqui.
+- **Rede:** `ipx/` e `sersrc/`, programas para DOS que não são usados aqui.
 - **Textos da id Software:** licença, `README` e notas.
 
 ### O que foi modificado

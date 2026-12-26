@@ -245,7 +245,7 @@ Para voltar tudo ao padrão, apague o arquivo: o jogo cria outro.
 - Os WADs ficam nesta pasta, junto do `jogar.bat`. Se o `DOOMWADDIR` estiver definido, no Windows
   ou no Linux, vale a pasta dele. O script não cria nem altera essa variável no seu sistema.
 - `-file` e `-deh` abrem mods: veja [Mods com DeHackEd](#mods-com-dehacked-deh).
-- As outras opções vão direto para o jogo: `-warp`, `-skill`, `-nomonsters`, `-fast`, `-respawn`.
+- As outras opções vão direto para o jogo: veja todas em [Parâmetros](README.md#parâmetros).
 
 ## Correções no jogo original
 

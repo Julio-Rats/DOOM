@@ -639,6 +639,7 @@ void IdentifyVersion(void)
     if (!access(plutoniawad, R_OK))
     {
         gamemode = commercial;
+        gamemission = pack_plut; // Julio-Rats: para os demos
         D_AddFile(plutoniawad);
         return;
     }
@@ -646,6 +647,7 @@ void IdentifyVersion(void)
     if (!access(tntwad, R_OK))
     {
         gamemode = commercial;
+        gamemission = pack_tnt; // Julio-Rats: para os demos
         D_AddFile(tntwad);
         return;
     }

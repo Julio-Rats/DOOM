@@ -25,6 +25,7 @@ static const char
     rcsid[] = "$Id: p_telept.c,v 1.3 1997/01/28 22:08:29 b1 Exp $";
 
 #include "doomdef.h"
+#include "doomstat.h" // Julio-Rats: DEMO_19
 
 #include "s_sound.h"
 
@@ -95,7 +96,8 @@ int EV_Teleport(line_t *line,
                 if (!P_TeleportMove(thing, m->x, m->y))
                     return 0;
 
-                thing->z = thing->floorz; // fixme: not needed?
+                if (!(DEMO_19 && FINALDOOM)) // Julio-Rats: o Final Doom nao tinha esta linha
+                    thing->z = thing->floorz; // fixme: not needed?
                 if (thing->player)
                     thing->player->viewz = thing->z + thing->player->viewheight;
 

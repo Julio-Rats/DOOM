@@ -266,6 +266,9 @@ Não têm ajuste, mas mudam o comportamento de 1997:
 | Aviso de jogo modificado (`-file`) | esperava um Enter | só mostra o aviso | `d_main.c` |
 | Aviso "16bit and not pre-cached" | aparecia ao tocar os efeitos | não aparece | `s_sound.c` |
 | Sons gravados fora de 11025 Hz (super shotgun, item reaparecendo) | saíam lentos e graves | velocidade certa | `sndserv/wadread.c` |
+| Demos da tela de título | "Demo is from a different game version!", e eram pulados: os dos WADs são da 1.9, e este código é a 1.10 | tocam, com as regras da 1.9 em que a gravação depende delas | `g_game.c`, `p_mobj.c`, `p_telept.c`, `p_enemy.c`, `doomstat.h`, `d_main.c` |
+| Mod com o demo vazio | podia fechar o jogo | o demo é pulado | `g_game.c` |
+| Carregar save durante um demo | recusava em demo de rede, e a partida herdava opções do demo, como sem monstros | carrega normalmente | `g_game.c`, `m_menu.c` |
 | Limites da visão 3D | 256 paredes, 128 planos | 512 e 256 | `r_defs.h`, `r_plane.c` |
 
 <a id="saves"></a>

@@ -163,6 +163,13 @@ extern boolean usergame;
 
 //?
 extern boolean demoplayback;
+
+// Julio-Rats: os demos dos WADs sao da 1.9 (109), e este codigo e a 1.10. O formato e o
+// mesmo, mas a 1.9 tinha regras diferentes, e sem elas o jogador sai do caminho
+extern int demoversion;
+extern int demostarttic; // gametic no comeco do demo
+#define DEMO_19 (demoplayback && demoversion == 109)
+#define FINALDOOM (gamemission == pack_tnt || gamemission == pack_plut)
 extern boolean demorecording;
 
 // Quit after playing a demo from cmdline.

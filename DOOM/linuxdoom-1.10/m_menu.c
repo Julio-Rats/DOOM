@@ -557,7 +557,7 @@ void M_LoadSelect(int choice)
 //
 void M_LoadGame(int choice)
 {
-    if (netgame)
+    if (netgame && !demoplayback) // Julio-Rats: um demo de rede nao conta
     {
         M_StartMessage(LOADNET, NULL, false);
         return;
@@ -685,7 +685,7 @@ void M_QuickLoadResponse(int ch)
 
 void M_QuickLoad(void)
 {
-    if (netgame)
+    if (netgame && !demoplayback) // Julio-Rats: um demo de rede nao conta
     {
         M_StartMessage(QLOADNET, NULL, false);
         return;

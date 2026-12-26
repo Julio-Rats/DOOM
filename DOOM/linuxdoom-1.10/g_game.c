@@ -121,6 +121,8 @@ int totalkills, totalitems, totalsecret; // for intermission
 char demoname[32];
 boolean demorecording;
 boolean demoplayback;
+int demoversion; // Julio-Rats: ver o doomstat.h
+int demostarttic;
 boolean netdemo;
 byte *demobuffer;
 byte *demo_p;
@@ -1226,6 +1228,18 @@ void G_DoLoadGame(void)
     for (i = 0; i < MAXPLAYERS; i++)
         playeringame[i] = *save_p++;
 
+    // Julio-Rats: carregar no meio de um demo deixava na partida as opcoes dele
+    if (demoplayback)
+    {
+        netdemo = false;
+        netgame = false;
+        deathmatch = false;
+        respawnparm = false;
+        fastparm = false;
+        nomonsters = false;
+        consoleplayer = 0;
+    }
+
     // load a base level
     G_InitNew(gameskill, gameepisode, gamemap);
 
@@ -1489,6 +1503,8 @@ void G_ReadDemoTiccmd(ticcmd_t *cmd)
     cmd->sidemove = ((signed char)*demo_p++);
     cmd->angleturn = ((unsigned char)*demo_p++) << 8;
     cmd->buttons = (unsigned char)*demo_p++;
+    if (DEMO_19)
+        cmd->buttons &= ~BT_EXACT; // Julio-Rats: na 1.9 este bit nao existia
 }
 
 void G_WriteDemoTiccmd(ticcmd_t *cmd)
@@ -1569,13 +1585,19 @@ void G_DoPlayDemo(void)
     int i, episode, map;
 
     gameaction = ga_nothing;
+    // Julio-Rats: ha mods com o demo vazio, para nao ter demo. Sao 13 bytes de cabecalho e o fim
+    if (W_LumpLength(W_GetNumForName(defdemoname)) < 14)
+        return;
     demobuffer = demo_p = W_CacheLumpName(defdemoname, PU_STATIC);
-    if (*demo_p++ != VERSION)
+    demoversion = *demo_p++;
+    if (demoversion != VERSION && demoversion != 109) // Julio-Rats: aceita tambem a 1.9
     {
         fprintf(stderr, "Demo is from a different game version!\n");
         gameaction = ga_nothing;
         return;
     }
+    if (demobuffer[8] >= MAXPLAYERS || !demobuffer[9 + demobuffer[8]])
+        return; // Julio-Rats: demo estragado, sem o jogador que ele mostra
 
     skill = *demo_p++;
     episode = *demo_p++;
@@ -1601,6 +1623,7 @@ void G_DoPlayDemo(void)
 
     usergame = false;
     demoplayback = true;
+    demostarttic = gametic; // Julio-Rats: ver o A_Tracer
 }
 
 //

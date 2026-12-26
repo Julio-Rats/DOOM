@@ -960,7 +960,9 @@ void A_Tracer(mobj_t *actor)
     mobj_t *dest;
     mobj_t *th;
 
-    if (gametic & 3)
+    // Julio-Rats: era so o gametic, e o demo da tela de titulo podia sair do caminho. A
+    // gravacao comeca do zero
+    if ((demoplayback ? gametic - demostarttic : gametic) & 3)
         return;
 
     // spawn a puff of smoke behind the rocket

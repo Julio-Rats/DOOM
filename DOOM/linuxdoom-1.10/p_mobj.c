@@ -233,6 +233,9 @@ void P_ZMovement(mobj_t *mo)
 {
     fixed_t dist;
     fixed_t delta;
+    // Julio-Rats: ate o Doom 2 1.9, a lost soul nao quicava no chao. O teste vinha depois
+    // de zerar o momz. No Ultimate Doom e no Final Doom ja era como aqui
+    boolean nobounce = DEMO_19 && gamemode != retail && !FINALDOOM;
 
     // check for smooth step up
     if (mo->player && mo->z < mo->floorz)
@@ -270,7 +273,7 @@ void P_ZMovement(mobj_t *mo)
         // Note (id):
         //  somebody left this after the setting momz to 0,
         //  kinda useless there.
-        if (mo->flags & MF_SKULLFLY)
+        if (mo->flags & MF_SKULLFLY && !nobounce)
         {
             // the skull slammed into something
             mo->momz = -mo->momz;
@@ -290,6 +293,9 @@ void P_ZMovement(mobj_t *mo)
             mo->momz = 0;
         }
         mo->z = mo->floorz;
+
+        if (mo->flags & MF_SKULLFLY && nobounce)
+            mo->momz = -mo->momz;
 
         if ((mo->flags & MF_MISSILE) && !(mo->flags & MF_NOCLIP))
         {

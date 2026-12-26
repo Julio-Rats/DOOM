@@ -1586,7 +1586,9 @@ void WI_loadData(void)
     sp_secret = W_CacheLumpName("WISCRT2", PU_STATIC);
 
     // Yuck.
-    if (french)
+    // Julio-Rats: era so french, que vale 1, sempre verdade. O WIOBJ so existe no WAD frances,
+    // e o jogo fechava no fim da fase cooperativa
+    if (language == french)
     {
         // "items"
         if (netgame && !deathmatch)

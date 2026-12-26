@@ -58,7 +58,7 @@ comentários. Nenhum dos 165 arquivos originais foi apagado:
 | Mods | `-file` repetido, WADs que trocam só algumas imagens e limites maiores | `d_main.c`, `r_data.c`, `r_things.c`, `p_map.c`, `p_enemy.c`, `g_game.c` |
 | Ligação com o `.deh` | números e textos fixos passaram a poder vir do `.deh` | `am_map.c`, `d_main.c`, `f_finale.c`, `g_game.c`, `hu_stuff.c`, `m_menu.c`, `p_inter.c`, `p_pspr.c`, `p_spec.c`, `p_switch.c`, `st_stuff.c`, `wi_stuff.c` |
 | Demos | os da versão 1.9, que vêm nos WADs, tocam na tela de título | `g_game.c`, `p_mobj.c`, `p_telept.c`, `p_enemy.c`, `doomstat.h`, `d_main.c`, `m_menu.c` |
-| Defeitos de 1997 | saves, códigos `idclev` e `idmus`, F1, quedas do jogo e uso do processador | `d_main.c`, `d_net.c`, `dstrings.c`, `g_game.c`, `m_menu.c`, `m_misc.c`, `p_enemy.c`, `p_mobj.c`, `p_saveg.c`, `p_sight.c`, `r_bsp.c`, `r_main.c`, `st_stuff.c`, `w_wad.c` |
+| Defeitos de 1997 | saves, códigos `idclev` e `idmus`, F1, quedas do jogo e uso do processador | `d_main.c`, `d_net.c`, `dstrings.c`, `g_game.c`, `hu_stuff.c`, `info.c`, `info.h`, `m_menu.c`, `m_misc.c`, `p_enemy.c`, `p_floor.c`, `p_mobj.c`, `p_saveg.c`, `p_sight.c`, `r_bsp.c`, `r_main.c`, `st_stuff.c`, `w_wad.c`, `wi_stuff.c` |
 
 O antes e o depois de cada correção está no
 [PERSONALIZAR.md](PERSONALIZAR.md#correções-no-jogo-original). No código, as mudanças estão marcadas:
